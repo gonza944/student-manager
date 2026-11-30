@@ -15394,10 +15394,20 @@
       "norm_label": "querycall()"
     },
     {
+      "label": "readRules()",
+      "file_type": "code",
+      "source_file": "eslint.config.mjs",
+      "source_location": "L20",
+      "_origin": "ast",
+      "id": "eslint_config_readrules",
+      "community": null,
+      "norm_label": "readrules()"
+    },
+    {
       "label": "eslintConfig",
       "file_type": "code",
       "source_file": "eslint.config.mjs",
-      "source_location": "L21",
+      "source_location": "L34",
       "_origin": "ast",
       "id": "eslint_config_eslintconfig",
       "community": null,
@@ -46715,7 +46725,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "eslint.config.mjs",
-      "source_location": "L21",
+      "source_location": "L34",
       "weight": 1.0,
       "source": "eslint_config",
       "target": "eslint_config_eslintconfig",
@@ -46745,10 +46755,31 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "eslint.config.mjs",
+      "source_location": "L20",
+      "weight": 1.0,
+      "source": "eslint_config",
+      "target": "eslint_config_readrules",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "eslint.config.mjs",
       "source_location": "L8",
       "weight": 1.0,
       "source": "eslint_config",
       "target": "eslint_config_singlequerycalls",
+      "confidence_score": 1.0
+    },
+    {
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "eslint.config.mjs",
+      "source_location": "L28",
+      "weight": 1.0,
+      "source": "eslint_config_readrules",
+      "target": "eslint_config_querycall",
       "confidence_score": 1.0
     },
     {
