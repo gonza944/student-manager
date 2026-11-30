@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import type { StudentClassTimeline } from "../lib/classes/contracts";
 import { selectClassTime } from "./helpers/class-scheduler";
 import { verifyTimelineNavigation } from "./helpers/class-timeline";
 
@@ -114,9 +115,41 @@ test("teachers can manage classes for different students on the dashboard", asyn
   await expect(page).toHaveURL("/#class-timeline");
   await expect(classFor(ana)).toContainText("USD 55.00");
 
+  const unavailable = {
+    status: 503,
+    contentType: "text/html",
+    body: "Worker exceeded resource limits",
+  };
+  let timelineAttempts = 0;
+  let classPageAttempts = 0;
+  await page.route("**/api/reads/class-timeline", async (route) => {
+    if (++timelineAttempts === 1) return route.fulfill(unavailable);
+    const response = await route.fetch();
+    const data: StudentClassTimeline = await response.json();
+    const lastClass = [...data.past, ...data.future].at(-1)!;
+    return route.fulfill({
+      response,
+      json: {
+        ...data,
+        laterCursor: { id: lastClass.id, scheduledAt: lastClass.scheduledAt },
+      },
+    });
+  });
+  await page.route("**/api/reads/class-pages", (route) =>
+    ++classPageAttempts === 1 ? route.fulfill(unavailable) : route.continue(),
+  );
+  const classPageLoaded = page.waitForResponse((response) =>
+    new URL(response.url()).pathname === "/api/reads/class-pages" && response.ok(),
+  );
+
   await classFor(zoe).click();
   await page.getByRole("menuitem", { name: "Mark completed" }).click();
   await expect(classFor(zoe)).toContainText("Completed");
+  await classPageLoaded;
+  expect(timelineAttempts).toBe(2);
+  expect(classPageAttempts).toBe(2);
+  await page.unroute("**/api/reads/class-timeline");
+  await page.unroute("**/api/reads/class-pages");
 
   await classFor(ana).click();
   await page.getByRole("menuitem", { name: "Cancel class" }).click();

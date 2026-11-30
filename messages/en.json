@@ -120,6 +120,7 @@
     "resetFilters": "Reset filters",
     "loading": "Loading students…",
     "loadingMore": "Loading more students…",
+    "retry": "Try again",
     "empty": "No students yet.",
     "noMatches": "No students match that search.",
     "active": "Active",
@@ -172,7 +173,7 @@
       "rateHistory": {
         "title": "Rate history",
         "loadingMore": "Loading older rates…",
-        "loadError": "We couldn't load older rates. Scroll to try again.",
+        "loadError": "We couldn't load the rate history.",
         "current": "Current rate",
         "caption": "Rate history with the current rate first.",
         "ongoing": "Current",

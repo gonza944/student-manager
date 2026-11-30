@@ -120,6 +120,7 @@
     "resetFilters": "Restablecer filtros",
     "loading": "Cargando estudiantes…",
     "loadingMore": "Cargando más estudiantes…",
+    "retry": "Intentar de nuevo",
     "empty": "Todavía no hay estudiantes.",
     "noMatches": "Ningún estudiante coincide con la búsqueda.",
     "active": "Activo",
@@ -172,7 +173,7 @@
       "rateHistory": {
         "title": "Historial de tarifas",
         "loadingMore": "Cargando tarifas anteriores…",
-        "loadError": "No pudimos cargar las tarifas anteriores. Desplázate para volver a intentarlo.",
+        "loadError": "No pudimos cargar el historial de tarifas.",
         "current": "Tarifa actual",
         "caption": "Historial de tarifas con la tarifa actual primero.",
         "ongoing": "Actual",

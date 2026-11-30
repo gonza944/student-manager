@@ -2,12 +2,13 @@
 
 import { useInfiniteQuery } from "@tanstack/react-query";
 
-import type {
-  StudentCursor,
-  StudentListPage,
+import { readAppData } from "@/lib/reads/client";
+import {
+  studentListPageSchema,
+  type StudentCursor,
+  type StudentListPage,
 } from "@/lib/students/contracts";
 
-import { listStudentsAction } from "../actions";
 import type { StudentSort } from "../store/student-store";
 
 const pageSize = 20;
@@ -32,17 +33,19 @@ export function useStudentsQuery({
       "students",
       { search: normalizedSearch, sort, hideInactive },
     ],
-    queryFn: async ({ pageParam }) => {
-      const result = await listStudentsAction({
-        search: normalizedSearch,
-        sort,
-        hideInactive,
-        limit: pageSize,
-        cursor: pageParam,
-      });
-      if (!result.ok) throw new Error(result.error);
-      return result.data;
-    },
+    queryFn: ({ pageParam, signal }) =>
+      readAppData(
+        "/api/reads/students",
+        {
+          search: normalizedSearch,
+          sort,
+          hideInactive,
+          limit: pageSize,
+          cursor: pageParam,
+        },
+        studentListPageSchema,
+        signal,
+      ),
     initialPageParam: null as StudentCursor | null,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     initialData: isDefaultQuery

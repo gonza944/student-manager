@@ -157,21 +157,24 @@ export function StudentDirectory({
   });
   const virtualRows = rowVirtualizer.getVirtualItems();
   const lastVirtualRow = virtualRows.at(-1);
-  const { fetchNextPage, hasNextPage, isFetchingNextPage } = studentsQuery;
+  const { fetchNextPage, fetchStatus, hasNextPage, isError } =
+    studentsQuery;
 
   useEffect(() => {
     if (
       lastVirtualRow &&
       lastVirtualRow.index >= rowCount - 2 &&
       hasNextPage &&
-      !isFetchingNextPage
+      !isError &&
+      fetchStatus === "idle"
     ) {
       void fetchNextPage();
     }
   }, [
     fetchNextPage,
+    fetchStatus,
     hasNextPage,
-    isFetchingNextPage,
+    isError,
     lastVirtualRow,
     rowCount,
   ]);
@@ -422,18 +425,31 @@ export function StudentDirectory({
                 </p>
               ) : null}
             </div>
-          ) : (
+          ) : !studentsQuery.isError ? (
             <div className="rounded-3xl border border-dashed p-12 text-center">
               <p className="text-xl font-black">
                 {filtersHideResults ? t("noMatches") : t("empty")}
               </p>
             </div>
-          )}
+          ) : null}
 
           {studentsQuery.isError ? (
-            <p role="alert" className="mt-4 text-sm font-bold text-destructive">
-              {t("errors.general")}
-            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <p role="alert" className="text-sm font-bold text-destructive">
+                {t("errors.general")}
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={studentsQuery.isFetching}
+                onClick={() =>
+                  void (studentsQuery.isFetchNextPageError
+                    ? fetchNextPage()
+                    : studentsQuery.refetch())
+                }>
+                {t("retry")}
+              </Button>
+            </div>
           ) : null}
         </section>
         <DeleteStudentConfirmation

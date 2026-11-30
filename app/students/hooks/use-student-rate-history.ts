@@ -12,17 +12,18 @@ import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
 
-import type {
-  StudentRateHistoryCursor,
-  StudentRateHistoryEntry,
-  StudentRateHistoryPage,
-  UpdateStudentRateInput,
+import { readAppData } from "@/lib/reads/client";
+import {
+  studentRateHistoryPageSchema,
+  type StudentRateHistoryCursor,
+  type StudentRateHistoryEntry,
+  type StudentRateHistoryPage,
+  type UpdateStudentRateInput,
 } from "@/lib/students/contracts";
 import { recalculateStudentRateHistoryEntries } from "@/lib/students/rate-history";
 
 import {
   deleteStudentRateAction,
-  listStudentRatesAction,
   updateStudentRateAction,
 } from "../actions";
 
@@ -89,15 +90,13 @@ export function useStudentRateHistory({
   const queryKey = rateHistoryQueryKey(studentId);
   const query = useInfiniteQuery({
     queryKey,
-    queryFn: async ({ pageParam }) => {
-      const result = await listStudentRatesAction({
-        studentId,
-        limit: 20,
-        cursor: pageParam,
-      });
-      if (!result.ok) throw new Error(result.error);
-      return result.data;
-    },
+    queryFn: ({ pageParam, signal }) =>
+      readAppData(
+        "/api/reads/student-rates",
+        { studentId, limit: 20, cursor: pageParam },
+        studentRateHistoryPageSchema,
+        signal,
+      ),
     initialPageParam: null as StudentRateHistoryCursor | null,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
     initialData: { pages: [initialData], pageParams: [null] },
@@ -124,22 +123,24 @@ export function useStudentRateHistory({
   });
   const virtualRows = rowVirtualizer.getVirtualItems();
   const lastVirtualRow = virtualRows.at(-1);
-  const { fetchNextPage, hasNextPage, isFetchingNextPage } = query;
+  const { fetchNextPage, fetchStatus, hasNextPage, isError } = query;
 
   useEffect(() => {
     if (
       lastVirtualRow &&
       lastVirtualRow.index >= entries.length - 5 &&
       hasNextPage &&
-      !isFetchingNextPage
+      !isError &&
+      fetchStatus === "idle"
     ) {
       void fetchNextPage();
     }
   }, [
     entries.length,
     fetchNextPage,
+    fetchStatus,
     hasNextPage,
-    isFetchingNextPage,
+    isError,
     lastVirtualRow,
   ]);
 
@@ -199,8 +200,10 @@ export function useStudentRateHistory({
     deleteMutation,
     entries,
     hasNextPage,
-    isError: query.isError,
-    isFetchingNextPage,
+    isError,
+    isFetching: query.isFetching,
+    isFetchingNextPage: query.isFetchingNextPage,
+    retry: query.isFetchNextPageError ? fetchNextPage : query.refetch,
     rowVirtualizer,
     viewportRef,
     virtualRows,

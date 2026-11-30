@@ -12,7 +12,6 @@ import {
   createStudentClassAction,
   updateStudentClassAction,
 } from "@/app/students/classes/mutation-actions";
-import { getClassAvailabilityAction } from "@/app/students/classes/query-actions";
 import { classTimelineQueryKey } from "@/app/students/queries/class-timeline-query-key";
 import { toMinorUnits } from "@/app/students/utils/to-minor-units";
 import { Button } from "@/components/ui/button";
@@ -23,6 +22,7 @@ import { Label } from "@/components/ui/label";
 import { calculateClassChargeMinor } from "@/lib/classes/charge";
 import {
   classAvailabilityInputSchema,
+  classAvailabilitySchema,
   createStudentClassInputSchema,
   updateStudentClassInputSchema,
   type StudentClassDto,
@@ -31,6 +31,7 @@ import {
   getClassPreferredTime,
   getClassTimeOptions,
 } from "@/lib/classes/time-options";
+import { readAppData } from "@/lib/reads/client";
 
 import { ClassFormSections } from "./class-form-sections";
 import { ClassDayGrid } from "./class-day-grid";
@@ -111,14 +112,13 @@ export function ClassForm({
   const availability = useQuery({
     queryKey: ["class-availability", date, studentClass?.id ?? null],
     enabled: validDate && !inactive,
-    queryFn: async () => {
-      const result = await getClassAvailabilityAction({
-        localDate: date,
-        excludeClassId: studentClass?.id ?? null,
-      });
-      if (!result.ok) throw new Error(result.error);
-      return result.data;
-    },
+    queryFn: ({ signal }) =>
+      readAppData(
+        "/api/reads/class-availability",
+        { localDate: date, excludeClassId: studentClass?.id ?? null },
+        classAvailabilitySchema,
+        signal,
+      ),
     staleTime: 0,
   });
   const options =

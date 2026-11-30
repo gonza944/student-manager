@@ -81,7 +81,9 @@ export function StudentRateHistory({
     deleteMutation,
     entries,
     isError,
+    isFetching,
     isFetchingNextPage,
+    retry,
     rowVirtualizer,
     viewportRef,
     virtualRows,
@@ -250,11 +252,18 @@ export function StudentRateHistory({
             </p>
           ) : null}
           {isError ? (
-            <p
-              className="border-t px-5 py-3 text-sm font-bold text-destructive sm:px-6"
-              role="alert">
-              {t("profile.rateHistory.loadError")}
-            </p>
+            <div className="flex flex-wrap items-center gap-3 border-t px-5 py-3 sm:px-6">
+              <p role="alert" className="text-sm font-bold text-destructive">
+                {t("profile.rateHistory.loadError")}
+              </p>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={isFetching}
+                onClick={() => void retry()}>
+                {t("retry")}
+              </Button>
+            </div>
           ) : null}
         </CardContent>
         <StudentRateDeleteConfirmation
