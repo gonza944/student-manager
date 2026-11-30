@@ -20,14 +20,17 @@ import {
   dashboardClassFormSearch,
   dashboardClassTimelineId,
 } from "@/app/students/classes/navigation";
-import { getClassTimelineAction } from "@/app/students/classes/query-actions";
 import { classTimelineQueryKey } from "@/app/students/queries/class-timeline-query-key";
 
 import { ClassScheduleAction, type ClassScheduleScope } from "./class-schedule-action";
 import { ClassTimeline } from "./class-timeline";
 import { ClassTimelineMenu, type ClassTimelineMenuItem } from "./class-timeline-menu";
 import { Card } from "@/components/ui/card";
-import type { StudentClassTimeline } from "@/lib/classes/contracts";
+import {
+  studentClassTimelineSchema,
+  type StudentClassTimeline,
+} from "@/lib/classes/contracts";
+import { readAppData } from "@/lib/reads/client";
 
 export function ClassList({
   initialData,
@@ -47,11 +50,13 @@ export function ClassList({
     queryKey,
     initialData,
     staleTime: Infinity,
-    queryFn: async () => {
-      const result = await getClassTimelineAction({ studentId });
-      if (!result.ok) throw new Error(result.error);
-      return result.data;
-    },
+    queryFn: ({ signal }) =>
+      readAppData(
+        "/api/reads/class-timeline",
+        { studentId },
+        studentClassTimelineSchema,
+        signal,
+      ),
   });
   const [confirmation, setConfirmation] = useState<{
     studentId: string;

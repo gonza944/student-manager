@@ -157,7 +157,7 @@ export function StudentDirectory({
   });
   const virtualRows = rowVirtualizer.getVirtualItems();
   const lastVirtualRow = virtualRows.at(-1);
-  const { fetchNextPage, hasNextPage, isError, isFetchingNextPage } =
+  const { fetchNextPage, fetchStatus, hasNextPage, isError } =
     studentsQuery;
 
   useEffect(() => {
@@ -166,15 +166,15 @@ export function StudentDirectory({
       lastVirtualRow.index >= rowCount - 2 &&
       hasNextPage &&
       !isError &&
-      !isFetchingNextPage
+      fetchStatus === "idle"
     ) {
       void fetchNextPage();
     }
   }, [
     fetchNextPage,
+    fetchStatus,
     hasNextPage,
     isError,
-    isFetchingNextPage,
     lastVirtualRow,
     rowCount,
   ]);

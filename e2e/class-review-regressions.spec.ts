@@ -34,12 +34,22 @@ test("class review regressions: full-page discard, change-driven refresh and his
   await expect(page).toHaveURL(profile);
 
   await page.goto(`${profile}/classes/add`);
+  let availabilityAttempts = 0;
+  await page.route("**/api/reads/class-availability", (route) => {
+    if (route.request().postDataJSON().localDate === "2026-09-01" && ++availabilityAttempts === 1) {
+      return route.fulfill({ status: 503, contentType: "text/html", body: "Worker exceeded resource limits" });
+    }
+    return route.continue();
+  });
   const availabilityLoaded = page.waitForResponse((response) =>
-    response.request().method() === "POST" &&
+    new URL(response.url()).pathname === "/api/reads/class-availability" &&
+    response.ok() &&
     response.request().postData()?.includes("2026-09-01") === true,
   );
   await page.getByLabel("Date", { exact: true }).fill("09/01/2026");
   await availabilityLoaded;
+  expect(availabilityAttempts).toBe(2);
+  await page.unroute("**/api/reads/class-availability");
   const interval = page.getByRole("button", { name: "Select an available class interval" });
   await expect(interval).toBeEnabled();
   await interval.focus();
@@ -52,11 +62,7 @@ test("class review regressions: full-page discard, change-driven refresh and his
 
   const timelineRequests: string[] = [];
   page.on("request", (request) => {
-    if (
-      request.method() === "POST" &&
-      new URL(request.url()).pathname === profile &&
-      request.postData() === JSON.stringify([{ studentId }])
-    ) {
+    if (new URL(request.url()).pathname === "/api/reads/class-timeline") {
       timelineRequests.push(request.url());
     }
   });

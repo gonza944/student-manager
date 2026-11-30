@@ -6,15 +6,14 @@ import { useState, type ReactNode } from "react";
 import { appReadRetryOptions } from "@/lib/reads/client";
 
 export function StudentsQueryProvider({ children }: { children: ReactNode }) {
-  const [queryClient] = useState(() => {
-    const client = new QueryClient({
-      defaultOptions: {
-        queries: { retry: 1, refetchOnWindowFocus: false },
-      },
-    });
-    client.setQueryDefaults(["students"], appReadRetryOptions);
-    return client;
-  });
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: { ...appReadRetryOptions, refetchOnWindowFocus: false },
+        },
+      }),
+  );
 
   return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
 }

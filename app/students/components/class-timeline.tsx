@@ -35,6 +35,7 @@ export function ClassTimeline({
   const desktop = useIsDesktop();
   const orientation = desktop ? "horizontal" : "vertical";
   const [now] = useState(() => Date.now());
+  const canLoadPages = query.fetchStatus === "idle" && !query.isError;
   return (
     <>
       <VirtualTimeline
@@ -47,14 +48,14 @@ export function ClassTimeline({
         label={t("timeline.label")}
         nowLabel={t("timeline.now")}
         onReachStart={
-          query.hasPreviousPage && !query.isFetching && !query.isError
+          query.hasPreviousPage && canLoadPages
             ? () => {
                 void query.fetchPreviousPage();
               }
             : undefined
         }
         onReachEnd={
-          query.hasNextPage && !query.isFetching && !query.isError
+          query.hasNextPage && canLoadPages
             ? () => {
                 void query.fetchNextPage();
               }

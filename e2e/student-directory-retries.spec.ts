@@ -33,6 +33,7 @@ const unavailable = {
 
 test("a student read recovers from 503 and pagination stops after three failures", async ({ page }) => {
   test.setTimeout(45_000);
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": "198.51.100.43" });
   await page.goto("/signup");
   await page.addStyleTag({ content: ".invisible { visibility: visible !important; }" });
   await page.getByLabel("Name", { exact: true }).fill("Directory retry teacher");

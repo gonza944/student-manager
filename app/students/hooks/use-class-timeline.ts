@@ -1,11 +1,12 @@
 "use client";
 
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { listClassesPageAction } from "@/app/students/classes/query-actions";
-import type {
-  ClassCursor,
-  StudentClassTimeline,
+import {
+  studentClassPageSchema,
+  type ClassCursor,
+  type StudentClassTimeline,
 } from "@/lib/classes/contracts";
+import { readAppData } from "@/lib/reads/client";
 
 type PageParam = { direction: "earlier" | "later"; cursor: ClassCursor } | null;
 
@@ -25,25 +26,24 @@ export function useClassTimeline(
     initialData: { pages: [initialPage], pageParams: [null] },
     staleTime: Infinity,
     gcTime: 0,
-    queryFn: async ({ pageParam }) => {
+    queryFn: async ({ pageParam, signal }) => {
       if (!pageParam) return initialPage;
-      const result = await listClassesPageAction({
-        studentId,
-        ...pageParam,
-      });
-      if (!result.ok) throw new Error(result.error);
+      const page = await readAppData(
+        "/api/reads/class-pages",
+        { studentId, ...pageParam },
+        studentClassPageSchema,
+        signal,
+      );
       return {
-        classes: result.data.classes,
-        earlier:
-          pageParam.direction === "earlier" ? result.data.nextCursor : null,
-        later: pageParam.direction === "later" ? result.data.nextCursor : null,
+        classes: page.classes,
+        earlier: pageParam.direction === "earlier" ? page.nextCursor : null,
+        later: pageParam.direction === "later" ? page.nextCursor : null,
       };
     },
     getPreviousPageParam: (page): PageParam | undefined =>
       page.earlier ? { direction: "earlier", cursor: page.earlier } : undefined,
     getNextPageParam: (page): PageParam | undefined =>
       page.later ? { direction: "later", cursor: page.later } : undefined,
-    retry: false,
   });
   const classes = [
     ...new Map(

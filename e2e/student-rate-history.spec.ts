@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import type { StudentRateHistoryPage } from "../lib/students/contracts";
+
 test("records rate changes once and keeps histories teacher-scoped", async ({
   page,
 }) => {
@@ -96,9 +98,44 @@ test("records rate changes once and keeps histories teacher-scoped", async ({
   await customPeriod.check();
   await expect(rateDialog.getByLabel("Hourly rate (USD)")).toHaveValue("20");
   await rateDialog.getByRole("radio", { name: "Preply" }).click();
+
+  let nextPageAttempts = 0;
+  let nextPageAvailable = false;
+  await page.clock.install();
+  await page.route("**/api/reads/student-rates", async (route) => {
+    if (route.request().postDataJSON().cursor) {
+      nextPageAttempts++;
+      return nextPageAvailable
+        ? route.continue()
+        : route.fulfill({ status: 503, contentType: "text/html", body: "Worker exceeded resource limits" });
+    }
+
+    const response = await route.fetch();
+    const data: StudentRateHistoryPage = await response.json();
+    const oldest = data.entries.at(-1)!;
+    return route.fulfill({
+      response,
+      json: {
+        ...data,
+        nextCursor: { effectiveAt: oldest.effectiveAt, sequence: 1 },
+      },
+    });
+  });
+
   await rateDialog.getByRole("button", { name: "Save rate" }).click();
   await expect(rateDialog).toBeHidden();
   await expect(rows).toHaveCount(3);
+  const retryHistory = historyCard.getByRole("button", { name: "Try again" });
+  await expect(retryHistory).toBeEnabled();
+  await page.clock.runFor(1_000);
+  expect(nextPageAttempts).toBe(3);
+
+  nextPageAvailable = true;
+  await retryHistory.click();
+  await expect(retryHistory).toBeHidden();
+  expect(nextPageAttempts).toBe(4);
+  await page.unroute("**/api/reads/student-rates");
+
   await expect(rows.nth(1)).toContainText("Preply");
   await expect(rows.nth(1)).toContainText("$3.60");
   await expect(rows.nth(1)).toContainText("18%");
