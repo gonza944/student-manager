@@ -17,6 +17,19 @@ const queryCall = (names) => {
   return `CallExpression:matches([callee.name=${pattern}], [callee.property.name=${pattern}])`;
 };
 const retryOption = "Property:matches([key.name=/^(retry|retryDelay)$/], [key.value=/^(retry|retryDelay)$/])";
+const readRules = (scope) => [
+  "error",
+  {
+    selector: `${scope} ${fetchCall} > :matches(Literal.arguments[value=${readPath}], TemplateLiteral.arguments:has(> TemplateElement.quasis:first-child[value.cooked=${readPath}]))`,
+    message: "Use readAppData in a TanStack Query queryFn for /api/reads/ requests.",
+  },
+  {
+    selector:
+      `${scope} ${queryCall(singleQueryCalls)} > ObjectExpression.arguments > ${retryOption}, ` +
+      `${scope} ${queryCall(["use(Suspense)?Queries"])} > ObjectExpression.arguments > Property[key.name="queries"] > ArrayExpression > ObjectExpression > ${retryOption}`,
+    message: "Use the shared retry policy from StudentsQueryProvider.",
+  },
+];
 
 const eslintConfig = defineConfig([
   ...nextVitals,
@@ -24,20 +37,13 @@ const eslintConfig = defineConfig([
   {
     files: ["**/*.{ts,tsx}"],
     rules: {
-      "no-restricted-syntax": [
-        "error",
-        {
-          selector:
-            `${clientModule} ${fetchCall} > :matches(Literal.arguments[value=${readPath}], TemplateLiteral.arguments:has(> TemplateElement.quasis:first-child[value.cooked=${readPath}]))`,
-          message: "Use readAppData in a TanStack Query queryFn for /api/reads/ requests.",
-        },
-        {
-          selector:
-            `${clientModule} ${queryCall(singleQueryCalls)} > ObjectExpression.arguments > ${retryOption}, ` +
-            `${clientModule} ${queryCall(["use(Suspense)?Queries"])} > ObjectExpression.arguments > Property[key.name="queries"] > ArrayExpression > ObjectExpression > ${retryOption}`,
-          message: "Use the shared retry policy from StudentsQueryProvider.",
-        },
-      ],
+      "no-restricted-syntax": readRules(clientModule),
+    },
+  },
+  {
+    files: ["app/**/hooks/**/*.{ts,tsx}", "app/**/components/**/*.{ts,tsx}", "app/**/queries/**/*.{ts,tsx}", "hooks/**/*.{ts,tsx}", "components/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": readRules("Program"),
     },
   },
   {

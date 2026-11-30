@@ -5,9 +5,9 @@ import { ESLint } from "eslint";
 
 const eslint = new ESLint();
 
-async function lintFixture(source: string) {
+async function lintFixture(source: string, filePath = "app/students/hooks/read-query-policy-fixture.ts") {
   const [result] = await eslint.lintText(source, {
-    filePath: "app/students/hooks/read-query-policy-fixture.ts",
+    filePath,
   });
   return result.messages.map(({ message }) => message);
 }
@@ -21,6 +21,18 @@ test("browser reads must use the shared transport for literal and template paths
 
   assert.equal(messages.length, 2);
   for (const message of messages) assert.match(message, /Use readAppData/);
+});
+
+test("modules imported by a client entry point follow the read policy", async () => {
+  const messages = await lintFixture(`
+    import { useQuery } from "@tanstack/react-query";
+    export const load = () => fetch("/api/reads/students");
+    export const useStudents = () => useQuery({ queryKey: ["students"], retry: false });
+  `);
+
+  assert.equal(messages.length, 2);
+  assert.match(messages[0], /Use readAppData/);
+  assert.match(messages[1], /StudentsQueryProvider/);
 });
 
 test("browser query hooks and option factories inherit the provider retry policy", async () => {
@@ -63,7 +75,7 @@ test("the shared query transport, authentication, mutations and server reads pas
     import { queryOptions } from "@tanstack/react-query";
     export const serverOptions = queryOptions({ queryKey: ["students"], retry: false });
     export const loadStudents = () => fetch("/api/reads/students");
-  `);
+  `, "app/students/page.tsx");
 
   assert.deepEqual(client, []);
   assert.deepEqual(server, []);
