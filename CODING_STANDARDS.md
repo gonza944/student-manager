@@ -51,6 +51,11 @@ identify the conflict when it materially affects implementation or review.
   allow it. Preserve authorization, ordering, and error handling requirements.
 - Use the repository's existing data-fetching and caching patterns. Justify
   additional caching or memoization with a concrete cost or observed problem.
+- Run browser app data reads through TanStack Query under `StudentsQueryProvider`.
+  Let its shared policy supply `retry` and `retryDelay`. In each `queryFn`, call
+  `readAppData` and pass TanStack Query's `signal`. Use `createReadRoute` for
+  handlers under `/api/reads/`. Reuse the existing server authorization,
+  validation, and data loaders.
 
 ## User-facing behavior
 
