@@ -120,6 +120,7 @@
     "resetFilters": "Reset filters",
     "loading": "Loading students…",
     "loadingMore": "Loading more students…",
+    "retry": "Try again",
     "empty": "No students yet.",
     "noMatches": "No students match that search.",
     "active": "Active",
