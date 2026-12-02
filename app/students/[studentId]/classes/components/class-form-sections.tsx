@@ -11,11 +11,13 @@ import {
 
 export function ClassFormSections({
   schedule,
+  lesson,
 }: {
   schedule: ReactNode;
+  lesson?: ReactNode;
 }) {
   const t = useTranslations("Classes");
-  const [expanded, setExpanded] = useState(["schedule"]);
+  const [expanded, setExpanded] = useState(["schedule", "lesson"]);
   return (
     <Accordion
       type="multiple"
@@ -38,6 +40,23 @@ export function ClassFormSections({
           <div className="flex min-h-0 flex-1 flex-col gap-4">{schedule}</div>
         </AccordionContent>
       </AccordionItem>
+      {lesson ? (
+        <AccordionItem
+          value="lesson"
+          className="flex min-h-14 basis-14 grow-0 shrink-0 flex-col data-[state=open]:grow-[2] [&>h3]:shrink-0"
+        >
+          <AccordionTrigger>{t("lesson.heading")}</AccordionTrigger>
+          <AccordionContent
+            forceMount
+            inert={!expanded.includes("lesson")}
+            aria-hidden={!expanded.includes("lesson")}
+            rootClassName="min-h-0 flex-1"
+            className="h-full min-h-0 overflow-y-auto"
+          >
+            {lesson}
+          </AccordionContent>
+        </AccordionItem>
+      ) : null}
     </Accordion>
   );
 }

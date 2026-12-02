@@ -224,6 +224,9 @@ test("el directorio y el formulario móvil se muestran en español", async ({
   await classDrawer.getByRole("region", { name: "Agenda del día" }).screenshot({ path: mobileScreenshot });
   await test.info().attach("Spanish mobile interval grid", { path: mobileScreenshot, contentType: "image/png" });
   await touch.detach();
+  await classDrawer.getByRole("button", { name: "Agregar lección" }).click();
+  await expect(classDrawer.getByRole("button", { name: /Nivel de la lección: [ABC][12]/ })).toBeVisible();
+  await classDrawer.getByLabel("Título de la lección (opcional)").fill("Conversación de viaje");
   await classDrawer.getByRole("button", { name: "Guardar clase" }).click();
   await expect(classDrawer).toBeHidden();
   await page.goto("/");
@@ -232,6 +235,7 @@ test("el directorio y el formulario móvil se muestran en español", async ({
   await page.getByRole("menuitem", { name: "Ver perfil del estudiante" }).click();
   await expect(page.getByRole("heading", { name: studentName, exact: true, level: 1 })).toBeVisible();
   await verifyTimelineNavigation(page, "vertical", "Cronología de clases", "Ir a ahora");
+  await expect(page.getByRole("button", { name: /Programada.*60 minutos.*USD/ })).toContainText("Lección: Borrador");
   await page.getByRole("button", { name: /Programada.*60 minutos.*USD/ }).click();
   await page.getByRole("menuitem", { name: "Eliminar permanentemente" }).click();
   await page.getByRole("dialog", { name: "¿Eliminar la clase?" }).getByRole("button", { name: "Eliminar permanentemente" }).click();

@@ -29,5 +29,5 @@ export const loadStudentProfile = cache(async (studentId: string) => {
   );
   if (!profile) notFound();
 
-  return profile;
+  return { ...profile, teacherId: auth.session.user.id };
 });

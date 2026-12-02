@@ -7,9 +7,12 @@ import {
   text,
 } from "drizzle-orm/sqlite-core";
 
+import { lesson } from "./lesson-schema";
 import { user } from "./schema";
 import { student } from "./student-schema";
 import { classStatuses } from "../lib/classes/contracts";
+
+export { lesson };
 
 const timestamp = (name: string) =>
   integer(name, { mode: "timestamp_ms" })
@@ -26,6 +29,7 @@ export const studentClass = sqliteTable(
     studentId: text("student_id")
       .notNull()
       .references(() => student.id, { onDelete: "no action" }),
+    lessonId: text("lesson_id").references(() => lesson.id, { onDelete: "set null" }),
     scheduledAt: integer("scheduled_at", { mode: "timestamp_ms" }).notNull(),
     durationMinutes: integer("duration_minutes").notNull(),
     hourlyRateSnapshotMinor: integer("hourly_rate_snapshot_minor").notNull(),

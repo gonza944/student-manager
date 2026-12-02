@@ -10,7 +10,7 @@ export default async function EditClassModalPage({
       <ClassFormContent
         mode="edit"
         studentId={studentId}
-        timelineStudentId={studentId}
+
         classId={classId}
       />
     </ClassModal>

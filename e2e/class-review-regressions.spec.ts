@@ -97,8 +97,9 @@ test("class review regressions: full-page discard, change-driven refresh and his
   await other.close();
   await page.goto(editPath!);
   await expect(page.getByLabel("Date", { exact: true })).toHaveValue("09/01/2026");
-  await expect(page.getByRole("button", { name: "Save class" })).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Save class" })).toBeDisabled();
   await page.getByLabel("Charge (USD)").fill("65");
+  await expect(page.getByRole("button", { name: "Save class" })).toBeEnabled();
   await page.getByRole("link", { name: "Back to student" }).click();
   await expect(discard).toBeVisible();
   await discard.getByRole("button", { name: "Keep editing" }).click();

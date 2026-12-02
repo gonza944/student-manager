@@ -331,6 +331,25 @@
     }
   },
   "Classes": {
+    "lesson": {
+      "add": "Add lesson",
+      "heading": "Lesson",
+      "title": "Lesson title (optional)",
+      "level": "Lesson level",
+      "status": "Lesson readiness",
+      "draft": "Draft",
+      "published": "Published",
+      "loading": "Loading lesson…",
+      "readError": "Could not load the lesson.",
+      "saveError": "Could not save the lesson. Try again.",
+      "storageError": "This lesson draft could not be saved in this tab. Save before refreshing or leaving.",
+      "saved": "Lesson saved.",
+      "unsaved": "Unsaved lesson changes",
+      "timeline": {
+        "draft": "Lesson: Draft",
+        "published": "Lesson: Published"
+      }
+    },
     "metaTitle": "Classes — Orbit",
     "metaDescription": "Schedule and manage student classes.",
     "title": "Classes",
@@ -370,7 +389,7 @@
     },
     "delete": {
       "title": "Delete class?",
-      "description": "This permanently removes the class. If it did not take place, cancel it instead to preserve its history.",
+      "description": "This permanently removes the class. If it did not take place, cancel it instead to preserve its history. Any linked lesson will be kept.",
       "cancel": "Keep class",
       "confirm": "Delete permanently",
       "close": "Close delete-class confirmation"

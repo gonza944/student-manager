@@ -15,6 +15,7 @@ import {
 
 import type { createDb } from "../../db";
 import { studentClass } from "../../db/class-schema";
+import { lesson } from "../../db/lesson-schema";
 import { student } from "../../db/student-schema";
 import {
   classAvailabilitySchema,
@@ -42,6 +43,23 @@ function toClassDto(row: typeof studentClass.$inferSelect & { studentName: strin
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   });
+}
+
+const timelineSelection = {
+  ...classSelection,
+  // Readiness is present even when the lesson has no title.
+  lesson: { readiness: lesson.readiness, title: lesson.title },
+};
+
+const classLessonJoin = and(
+  eq(lesson.id, studentClass.lessonId),
+  eq(lesson.teacherId, studentClass.teacherId),
+);
+
+function toTimelineItem(row: Parameters<typeof toClassDto>[0] & {
+  lesson: Pick<typeof lesson.$inferSelect, "title" | "readiness"> | null;
+}) {
+  return { ...toClassDto(row), lesson: row.lesson };
 }
 
 function toCursor(row: typeof studentClass.$inferSelect): ClassCursor {
@@ -135,16 +153,18 @@ export async function getTeacherClassTimeline(
   const filters = classScope(teacherId, input.studentId);
   const [pastRows, futureRows, summaryRows, studentRows] = await db.batch([
     db
-      .select(classSelection)
+      .select(timelineSelection)
       .from(studentClass)
       .innerJoin(student, eq(student.id, studentClass.studentId))
+      .leftJoin(lesson, classLessonJoin)
       .where(and(filters, lt(studentClass.scheduledAt, now)))
       .orderBy(desc(studentClass.scheduledAt), desc(studentClass.id))
       .limit(input.limit + 1),
     db
-      .select(classSelection)
+      .select(timelineSelection)
       .from(studentClass)
       .innerJoin(student, eq(student.id, studentClass.studentId))
+      .leftJoin(lesson, classLessonJoin)
       .where(and(filters, gte(studentClass.scheduledAt, now)))
       .orderBy(asc(studentClass.scheduledAt), asc(studentClass.id))
       .limit(input.limit + 1),
@@ -153,10 +173,12 @@ export async function getTeacherClassTimeline(
         count: sql<number>`sum(case when ${studentClass.status} = 'completed' then 1 else 0 end)`,
         total: sql<number>`count(*)`,
         updatedAtTotal: sql<string>`cast(coalesce(sum(${studentClass.updatedAt}), 0) as text)`,
+        lessonUpdatedAtTotal: sql<string>`cast(coalesce(sum(${lesson.updatedAt}), 0) as text)`,
         studentUpdatedAtTotal: sql<string>`cast(coalesce(sum(${student.updatedAt}), 0) as text)`,
       })
       .from(studentClass)
       .innerJoin(student, eq(student.id, studentClass.studentId))
+      .leftJoin(lesson, classLessonJoin)
       .where(filters),
     ...(input.studentId === undefined
       ? []
@@ -172,8 +194,8 @@ export async function getTeacherClassTimeline(
   const classRevision = `${summary?.total ?? 0}:${summary?.updatedAtTotal ?? "0"}:${summary?.count ?? 0}`;
 
   return studentClassTimelineSchema.parse({
-    past: pastPage.toReversed().map(toClassDto),
-    future: futurePage.map(toClassDto),
+    past: pastPage.toReversed().map(toTimelineItem),
+    future: futurePage.map(toTimelineItem),
     earlierCursor:
       hasEarlier && pastPage.at(-1) ? toCursor(pastPage.at(-1)!) : null,
     laterCursor:
@@ -182,7 +204,7 @@ export async function getTeacherClassTimeline(
     revision:
       input.studentId === undefined
         ? `${classRevision}:${summary?.studentUpdatedAtTotal ?? "0"}`
-        : classRevision,
+        : `${classRevision}:${summary?.lessonUpdatedAtTotal ?? "0"}`,
   });
 }
 
@@ -201,9 +223,10 @@ export async function listTeacherClassesPage(
   }
 
   const rows = await db
-    .select(classSelection)
+    .select(timelineSelection)
     .from(studentClass)
     .innerJoin(student, eq(student.id, studentClass.studentId))
+    .leftJoin(lesson, classLessonJoin)
     .where(
       and(
         classScope(teacherId, input.studentId),
@@ -223,7 +246,7 @@ export async function listTeacherClassesPage(
   const chronological = input.direction === "earlier" ? pageRows.toReversed() : pageRows;
 
   return studentClassPageSchema.parse({
-    classes: chronological.map(toClassDto),
+    classes: chronological.map(toTimelineItem),
     nextCursor: hasNextPage && cursorRow ? toCursor(cursorRow) : null,
   });
 }

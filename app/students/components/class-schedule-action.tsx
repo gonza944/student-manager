@@ -3,7 +3,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 
-import { dashboardClassFormSearch } from "@/app/students/classes/navigation";
+import { getClassAddHref } from "@/app/students/classes/navigation";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -37,7 +37,7 @@ export function ClassScheduleAction(scope: ClassScheduleScope) {
   if (scope.studentId !== undefined) {
     return (
       <Button asChild variant="outline" className={buttonClassName}>
-        <Link href={`/students/${scope.studentId}/classes/add`}>{label}</Link>
+        <Link href={getClassAddHref(scope.studentId, false)}>{label}</Link>
       </Button>
     );
   }
@@ -51,7 +51,7 @@ export function ClassScheduleAction(scope: ClassScheduleScope) {
         <DropdownMenuLabel>{t("actions.chooseStudent")}</DropdownMenuLabel>
         {scope.activeStudents.map((student) => (
           <DropdownMenuItem key={student.id} asChild className="py-2">
-            <Link href={`/students/${student.id}/classes/add${dashboardClassFormSearch}`} prefetch={false}>
+            <Link href={getClassAddHref(student.id, true)} prefetch={false}>
               <span className="min-w-0 wrap-break-word">{student.name}</span>
             </Link>
           </DropdownMenuItem>

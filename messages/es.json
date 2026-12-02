@@ -331,6 +331,25 @@
     }
   },
   "Classes": {
+    "lesson": {
+      "add": "Agregar lección",
+      "heading": "Lección",
+      "title": "Título de la lección (opcional)",
+      "level": "Nivel de la lección",
+      "status": "Estado de la lección",
+      "draft": "Borrador",
+      "published": "Publicada",
+      "loading": "Cargando lección…",
+      "readError": "No se pudo cargar la lección.",
+      "saveError": "No se pudo guardar la lección. Volvé a intentarlo.",
+      "storageError": "No se pudo guardar el borrador de la lección en esta pestaña. Guardá antes de actualizar la página o salir.",
+      "saved": "Lección guardada.",
+      "unsaved": "Cambios en la lección sin guardar",
+      "timeline": {
+        "draft": "Lección: Borrador",
+        "published": "Lección: Publicada"
+      }
+    },
     "metaTitle": "Clases — Orbit",
     "metaDescription": "Programa y gestiona las clases de estudiantes.",
     "title": "Clases",
@@ -370,7 +389,7 @@
     },
     "delete": {
       "title": "¿Eliminar la clase?",
-      "description": "Esto elimina la clase permanentemente. Si no se realizó, cancélala para conservar su historial.",
+      "description": "Esto elimina la clase permanentemente. Si no se realizó, cancélala para conservar su historial. Las lecciones asociadas se conservan.",
       "cancel": "Conservar clase",
       "confirm": "Eliminar permanentemente",
       "close": "Cerrar confirmación para eliminar la clase"

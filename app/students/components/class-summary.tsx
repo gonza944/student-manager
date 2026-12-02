@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Clock03Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Badge } from "@/components/ui/badge";
-import type { StudentClassDto } from "@/lib/classes/contracts";
+import type { StudentClassTimelineItem } from "@/lib/classes/contracts";
 import type { TimelineOrientation } from "@/components/timeline/layout";
 
 export function ClassSummary({
@@ -14,7 +14,7 @@ export function ClassSummary({
   orientation,
   above,
 }: {
-  studentClass: StudentClassDto;
+  studentClass: StudentClassTimelineItem;
   showStudentName: boolean;
   timeZone: string;
   orientation: TimelineOrientation;
@@ -56,6 +56,16 @@ export function ClassSummary({
       >
         {t(`statuses.${studentClass.status}`)}
       </Badge>
+      {!showStudentName && studentClass.lesson ? (
+        <span className="mt-1 block w-full min-w-0 text-xs">
+          {studentClass.lesson.title ? (
+            <span className="block truncate" title={studentClass.lesson.title}>
+              {studentClass.lesson.title}
+            </span>
+          ) : null}
+          <span>{t(`lesson.timeline.${studentClass.lesson.readiness}`)}</span>
+        </span>
+      ) : null}
       <span
         className={`rounded-full border border-border bg-card px-3 py-1.5 text-sm font-bold ${orientation === "horizontal" ? `absolute left-1/2 -translate-x-1/2 whitespace-nowrap ${above ? "-bottom-12" : "-top-12"}` : "mt-3 max-w-full"}`}
       >

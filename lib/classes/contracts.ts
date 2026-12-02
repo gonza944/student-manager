@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { currencySchema } from "../currencies";
+import { lessonSummarySchema } from "./lesson-contracts";
 
 export const classStatuses = ["scheduled", "completed", "cancelled"] as const;
 export const classPageDirections = ["earlier", "later"] as const;
@@ -93,14 +94,18 @@ export const classAvailabilitySchema = z.object({
   intervals: z.array(classBusyIntervalSchema),
 });
 
+export const studentClassTimelineItemSchema = studentClassDtoSchema.extend({
+  lesson: lessonSummarySchema.nullable(),
+});
+
 export const studentClassPageSchema = z.object({
-  classes: z.array(studentClassDtoSchema),
+  classes: z.array(studentClassTimelineItemSchema),
   nextCursor: classCursorSchema.nullable(),
 });
 
 export const studentClassTimelineSchema = z.object({
-  past: z.array(studentClassDtoSchema),
-  future: z.array(studentClassDtoSchema),
+  past: z.array(studentClassTimelineItemSchema),
+  future: z.array(studentClassTimelineItemSchema),
   earlierCursor: classCursorSchema.nullable(),
   laterCursor: classCursorSchema.nullable(),
   completedCount: z.int().nonnegative(),
@@ -130,4 +135,5 @@ export type StudentClassTimelineInput = z.output<
 export type StudentClassDto = z.output<typeof studentClassDtoSchema>;
 export type ClassAvailability = z.output<typeof classAvailabilitySchema>;
 export type StudentClassPage = z.output<typeof studentClassPageSchema>;
+export type StudentClassTimelineItem = z.output<typeof studentClassTimelineItemSchema>;
 export type StudentClassTimeline = z.output<typeof studentClassTimelineSchema>;

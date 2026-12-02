@@ -2,4 +2,4 @@
 
 ## Students and classes
 
-- [Class scheduling](class-scheduling.md) — add and edit a student class, inspect daily availability, and handle overlap conflicts.
+- [Class scheduling and lesson details](class-scheduling.md) — add and edit a student class, inspect daily availability, handle overlap conflicts, and attach lesson details.

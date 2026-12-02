@@ -3,7 +3,7 @@ import { ClassModal } from "@/app/students/components/class-modal";
 
 export default async function EditDashboardClassModalPage({
   params,
-}: PageProps<"/students/[studentId]/classes/[classId]/edit">) {
+}: PageProps<"/schedule/[studentId]/classes/[classId]/edit">) {
   const { studentId, classId } = await params;
   return (
     <ClassModal mode="edit">
