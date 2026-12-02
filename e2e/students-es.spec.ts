@@ -178,17 +178,14 @@ test("el directorio y el formulario móvil se muestran en español", async ({
   const classDrawer = page.getByRole("dialog", { name: "Programar clase" });
   await expect(classDrawer).toBeVisible();
   const scheduleSection = classDrawer.getByRole("button", {name:"Agenda", exact:true});
-  const occupiedSection = classDrawer.getByRole("button", {name:"Horarios ocupados", exact:true});
   await expect(scheduleSection).toHaveAttribute("aria-expanded", "true");
-  await expect(occupiedSection).toHaveAttribute("aria-expanded", "false");
+  await expect(
+    classDrawer.getByRole("button", { name: "Horarios ocupados" }),
+  ).toHaveCount(0);
   await expect(classDrawer.getByText(/Arrastra o toca/)).toHaveCount(0);
   await classDrawer.getByLabel("Importe (USD)").fill("42.50");
   await scheduleSection.click();
   await expect(scheduleSection).toHaveAttribute("aria-expanded", "false");
-  await occupiedSection.click();
-  await expect(occupiedSection).toHaveAttribute("aria-expanded", "true");
-  await expect(classDrawer.getByText("No hay horarios ocupados en esta fecha.")).toBeVisible();
-  await occupiedSection.click();
   await scheduleSection.click();
   await expect(classDrawer.getByLabel("Importe (USD)")).toHaveValue("42.50");
 

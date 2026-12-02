@@ -107,8 +107,7 @@ test("teachers can manage classes for different students on the dashboard", asyn
   await expect(edit.getByLabel("Date", { exact: true })).toBeInViewport();
   await expect(edit.getByLabel("Charge (USD)")).toBeInViewport();
   await expect(edit.getByRole("region", { name: "Day schedule" })).toBeInViewport();
-  await edit.getByRole("button", { name: "Occupied times" }).click();
-  await expect(edit.getByText("No occupied times on this date.")).toBeInViewport();
+  await expect(edit.getByRole("button", { name: "Occupied times" })).toHaveCount(0);
   await edit.getByLabel("Charge (USD)").fill("55");
   await edit.getByRole("button", { name: "Save class" }).click();
   await expect(edit).toBeHidden();
@@ -165,8 +164,7 @@ test("teachers can manage classes for different students on the dashboard", asyn
   await expect(edit.getByLabel("Date", { exact: true })).toBeInViewport();
   await expect(edit.getByLabel("Charge (USD)")).toBeInViewport();
   await expect(edit.getByRole("region", { name: "Day schedule" })).toBeInViewport();
-  await edit.getByRole("button", { name: "Occupied times" }).click();
-  await expect(edit.getByText("No occupied times on this date.")).toBeInViewport();
+  await expect(edit.getByRole("button", { name: "Occupied times" })).toHaveCount(0);
   await edit.getByRole("button", { name: "Close class dialog" }).click();
   await expect(edit).toBeHidden();
   await expect(page).toHaveURL("/#class-timeline");

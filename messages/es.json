@@ -403,7 +403,6 @@
       "startHandle": "Ajustar hora de inicio de la clase",
       "endHandle": "Ajustar hora de fin de la clase"
     },
-    "occupied": "Horarios ocupados",
     "success": {
       "created": "Clase programada.",
       "updated": "Clase actualizada.",
@@ -434,8 +433,7 @@
       "goToNow": "Ir a ahora"
     },
     "sections": {
-      "schedule": "Agenda",
-      "noOccupied": "No hay horarios ocupados en esta fecha."
+      "schedule": "Agenda"
     }
   }
 }

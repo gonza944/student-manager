@@ -225,13 +225,8 @@ test("a teacher can sign up, log out, and sign back in", async ({ page }) => {
   await expect(addClassDialog).toBeVisible();
   await expect(addClassDialog.locator('[data-slot="accordion-item"]').first()).toHaveCSS("transition-property", "flex-grow");
   await expect(addClassDialog.locator('[data-slot="accordion-content"]').first()).toHaveCSS("animation-name", "none");
-  const scheduleGrid = addClassDialog.getByRole("region", {name:"Day schedule", exact:true});
-  const initialGridHeight = await scheduleGrid.evaluate((element) => element.getBoundingClientRect().height);
-  const occupiedToggle = addClassDialog.getByRole("button", {name:"Occupied times", exact:true});
-  await occupiedToggle.click();
-  await expect.poll(() => scheduleGrid.evaluate((element) => element.getBoundingClientRect().height)).toBeLessThan(initialGridHeight - 20);
-  await occupiedToggle.click();
-  await expect.poll(() => scheduleGrid.evaluate((element) => element.getBoundingClientRect().height)).toBeGreaterThan(initialGridHeight - 2);
+  await expect(addClassDialog.getByRole("region", { name: "Day schedule" })).toBeVisible();
+  await expect(addClassDialog.getByRole("button", { name: "Occupied times" })).toHaveCount(0);
 
   await expect(addClassDialog.getByRole("combobox", { name: /Start time|End time/ })).toHaveCount(0);
   await expect(addClassDialog.getByLabel("Duration", { exact: true })).toHaveCount(0);

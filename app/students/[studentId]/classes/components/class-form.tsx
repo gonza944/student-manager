@@ -354,34 +354,6 @@ export function ClassForm({
                 ) : null}
               </>
             }
-            occupied={
-              availability.data?.intervals.length ? (
-                <ul className="space-y-1 text-sm text-muted-foreground">
-                  {availability.data.intervals.map((interval) => (
-                    <li key={interval.id}>
-                      {new Intl.DateTimeFormat(locale, {
-                        timeStyle: "short",
-                        timeZone,
-                      }).format(new Date(interval.scheduledAt))}{" "}
-                      —{" "}
-                      {new Intl.DateTimeFormat(locale, {
-                        timeStyle: "short",
-                        timeZone,
-                      }).format(
-                        Date.parse(interval.scheduledAt) +
-                          interval.durationMinutes * 60_000,
-                      )}{" "}
-                      · {interval.studentName} ·{" "}
-                      {t(`statuses.${interval.status}`)}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-sm text-muted-foreground">
-                  {t("sections.noOccupied")}
-                </p>
-              )
-            }
           />
           {inactive ? <p role="alert">{t("errors.inactiveStudent")}</p> : null}
           {error ? (

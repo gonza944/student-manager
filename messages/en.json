@@ -403,7 +403,6 @@
       "startHandle": "Adjust class start time",
       "endHandle": "Adjust class end time"
     },
-    "occupied": "Occupied times",
     "success": {
       "created": "Class scheduled.",
       "updated": "Class updated.",
@@ -434,8 +433,7 @@
       "goToNow": "Go to now"
     },
     "sections": {
-      "schedule": "Schedule",
-      "noOccupied": "No occupied times on this date."
+      "schedule": "Schedule"
     }
   }
 }
