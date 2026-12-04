@@ -48,6 +48,7 @@ export async function saveTeacherClassLesson(
   target: ClassLessonTarget,
   fields: LessonFields,
 ) {
+  const title = fields.title?.trim() || null;
   const scope = ownedClass(teacherId, target);
   const [current] = await db.select({ lessonId: studentClass.lessonId })
     .from(studentClass).where(scope).limit(1);
@@ -56,7 +57,7 @@ export async function saveTeacherClassLesson(
   const now = Date.now();
   if (current.lessonId) {
     const [saved] = await db.update(lesson)
-      .set({ ...fields, updatedAt: sql`max(${lesson.updatedAt} + 1, ${now})` })
+      .set({ ...fields, title, updatedAt: sql`max(${lesson.updatedAt} + 1, ${now})` })
       .where(and(
         eq(lesson.id, current.lessonId),
         eq(lesson.teacherId, teacherId),
@@ -71,7 +72,7 @@ export async function saveTeacherClassLesson(
   const unlinkedClass = and(scope, isNull(studentClass.lessonId));
   const [created, linked] = await db.batch([
     db.insert(lesson).select(sql`
-      select ${id}, ${teacherId}, ${fields.title}, ${fields.level}, ${fields.readiness}, ${now}
+      select ${id}, ${teacherId}, ${title}, ${fields.level}, ${fields.readiness}, ${now}
       from ${studentClass}
       where ${unlinkedClass}
     `).returning(lessonFields),

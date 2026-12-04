@@ -28,10 +28,11 @@ export async function saveClassLessonAction(input: unknown): Promise<ClassAction
 
   const { classId, studentId, ...fields } = parsed.data;
   const data = await saveTeacherClassLesson(
-    await getDb(), context.teacherId, { classId, studentId }, { ...fields, title: fields.title?.trim() || null },
+    await getDb(), context.teacherId, { classId, studentId }, fields,
   );
   if (!data) return { ok: false, error: "notFound" };
 
+  revalidatePath("/");
   revalidatePath(`/students/${studentId}`);
   return { ok: true, data };
 }

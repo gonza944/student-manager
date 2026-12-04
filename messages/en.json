@@ -57,6 +57,7 @@
     "loginLink": "Sign in"
   },
   "Dashboard": {
+    "home": "Dashboard",
     "navigation": "Dashboard navigation",
     "viewSchedule": "View schedule",
     "toggleTheme": "Toggle color theme",
@@ -344,7 +345,6 @@
       "saveError": "Could not save the lesson. Try again.",
       "storageError": "This lesson draft could not be saved in this tab. Save before refreshing or leaving.",
       "saved": "Lesson saved.",
-      "unsaved": "Unsaved lesson changes",
       "timeline": {
         "draft": "Lesson: Draft",
         "published": "Lesson: Published"

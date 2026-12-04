@@ -22,6 +22,9 @@ export default async function EditStudentLayout({
         aria-label={t("edit.navigation")}
         className="mx-auto flex w-full items-center gap-2 px-4 py-4 sm:px-6 lg:px-10">
         <Button asChild variant="ghost">
+          <Link href="/">{t("backToDashboard")}</Link>
+        </Button>
+        <Button asChild variant="ghost">
           <Link href="/students">{t("directory")}</Link>
         </Button>
         <Button asChild variant="ghost">

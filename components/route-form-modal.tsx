@@ -23,7 +23,8 @@ import { PortalContainerProvider } from "@/components/ui/portal-container";
 import { cn } from "@/lib/utils";
 import { useIsDesktop } from "@/hooks/use-is-desktop";
 
-export const FormCloseContext = createContext<((guard: (() => void) | null) => void) | null>(null);
+export type FormCloseGuard = (destination?: string) => void;
+export const FormCloseContext = createContext<((guard: FormCloseGuard | null) => void) | null>(null);
 export const useFormCloseGuard = () => useContext(FormCloseContext);
 
 export function RouteFormModal({
@@ -40,8 +41,8 @@ export function RouteFormModal({
   className?: string;
 }) {
   const router = useRouter();
-  const closeGuard = useRef<(() => void) | null>(null);
-  const registerCloseGuard = useCallback((guard: (() => void) | null) => { closeGuard.current = guard; }, []);
+  const closeGuard = useRef<FormCloseGuard | null>(null);
+  const registerCloseGuard = useCallback((guard: FormCloseGuard | null) => { closeGuard.current = guard; }, []);
   const isDesktop = useIsDesktop();
   const [portalContainer, setPortalContainer] = useState<HTMLDivElement | null>(
     null,

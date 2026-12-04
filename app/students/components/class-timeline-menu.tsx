@@ -56,7 +56,9 @@ export function ClassTimelineMenu({
               onSelect={onSelect}
               variant={variant}
             >
-              {href === undefined ? content : <Link href={href}>{content}</Link>}
+              {href === undefined ? content : (
+                <Link href={href} prefetch={id === "edit" ? false : undefined}>{content}</Link>
+              )}
             </DropdownMenuItem>
           );
         })}

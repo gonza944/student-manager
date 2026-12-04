@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 
 import { StudentDropdown } from "@/app/students/add/components/student-dropdown";
+import { ToggleGroup, ToggleGroupItem } from "@/components/animate-ui/components/radix/toggle-group";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -16,12 +17,10 @@ const levelOptions = studentLevels.map((level) => ({ value: level, label: level 
 
 export function ClassLessonFields({
   fields,
-  dirty,
   focusTitle,
   onChange,
 }: {
   fields: LessonFields;
-  dirty: boolean;
   focusTitle: boolean;
   onChange: (fields: LessonFields) => void;
 }) {
@@ -53,17 +52,26 @@ export function ClassLessonFields({
           onValueChange={(level) => onChange({ ...fields, level })}
         />
       </div>
-      <div className="space-y-2">
-        <Label htmlFor="lesson-readiness">{t("status")}</Label>
-        <StudentDropdown
-          id="lesson-readiness"
-          label={t("status")}
+      <fieldset className="min-w-0">
+        <legend className="mb-2 text-sm font-medium">{t("status")}</legend>
+        <ToggleGroup
+          type="single"
+          aria-label={t("status")}
           value={fields.readiness}
-          options={lessonReadinessValues.map((value) => ({ value, label: t(value) }))}
-          onValueChange={(readiness) => onChange({ ...fields, readiness })}
-        />
-      </div>
-      {dirty ? <p className="text-sm text-muted-foreground sm:col-span-2">{t("unsaved")}</p> : null}
+          className="grid w-full grid-cols-2"
+          onValueChange={(readiness) => {
+            if (readiness === "draft" || readiness === "published") {
+              onChange({ ...fields, readiness });
+            }
+          }}
+        >
+          {lessonReadinessValues.map((readiness) => (
+            <ToggleGroupItem key={readiness} value={readiness} className="min-h-11 w-full">
+              {t(readiness)}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </fieldset>
     </div>
   );
 }

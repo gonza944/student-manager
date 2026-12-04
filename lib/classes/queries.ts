@@ -192,6 +192,7 @@ export async function getTeacherClassTimeline(
   const futurePage = futureRows.slice(0, input.limit);
   const summary = summaryRows[0];
   const classRevision = `${summary?.total ?? 0}:${summary?.updatedAtTotal ?? "0"}:${summary?.count ?? 0}`;
+  const lessonRevision = summary?.lessonUpdatedAtTotal ?? "0";
 
   return studentClassTimelineSchema.parse({
     past: pastPage.toReversed().map(toTimelineItem),
@@ -203,8 +204,8 @@ export async function getTeacherClassTimeline(
     completedCount: Number(summary?.count ?? 0),
     revision:
       input.studentId === undefined
-        ? `${classRevision}:${summary?.studentUpdatedAtTotal ?? "0"}`
-        : `${classRevision}:${summary?.lessonUpdatedAtTotal ?? "0"}`,
+        ? `${classRevision}:${lessonRevision}:${summary?.studentUpdatedAtTotal ?? "0"}`
+        : `${classRevision}:${lessonRevision}`,
   });
 }
 

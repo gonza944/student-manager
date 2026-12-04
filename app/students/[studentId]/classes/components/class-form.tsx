@@ -11,6 +11,7 @@ import { saveClassLessonAction } from "@/app/students/classes/lesson-actions";
 import { getClassEditHref, getClassFormReturnHref } from "@/app/students/classes/navigation";
 import {
   createStudentClassAction,
+  updateClassAndLessonAction,
   updateStudentClassAction,
 } from "@/app/students/classes/mutation-actions";
 import { classTimelineQueryKey } from "@/app/students/queries/class-timeline-query-key";
@@ -100,7 +101,8 @@ export function ClassForm({
   >("");
   const [lessonError, setLessonError] = useState(false);
   const [focusLessonTitle, setFocusLessonTitle] = useState(false);
-  const [discardOpen, setDiscardOpen] = useState(false);
+  const [expandedSection, setExpandedSection] = useState<string>();
+  const [discardDestination, setDiscardDestination] = useState<string>();
   const [saved, setSaved] = useState(false);
   const [openedAt] = useState(() => new Date());
   const registerCloseGuard = useFormCloseGuard();
@@ -190,50 +192,58 @@ export function ClassForm({
   const canSaveClass = Boolean(intervalValid && validDate && validDuration && validCharge && !availability.isFetching);
   const canSaveLesson = lesson.dirty && lesson.ready && Boolean(studentClass);
   const save = useMutation({
-    mutationFn: (invalidChargeStep: boolean) => saveClassFormChanges({
-      classId: studentClass?.id,
-      saveClass: classDirty ? async () => {
-        const input = { studentId, scheduledAt, durationMinutes, chargeMinor };
-        if (!validDate || !validDuration || !validCharge || invalidChargeStep) {
-          throw new Error("validation");
-        }
-        if (availability.isFetching || !availability.data) throw new Error("availability");
-        if (!intervalValid) throw new Error("scheduleConflict");
+    mutationFn: (invalidChargeStep: boolean) => {
+      const input = { studentId, scheduledAt, durationMinutes, chargeMinor };
+      const lessonFields = lesson.dirty && lesson.ready ? lesson.fields : null;
+      if (studentClass && classDirty && canSaveClass && !invalidChargeStep && lessonFields) {
+        return updateClassAndLessonAction({ ...input, classId: studentClass.id }, lessonFields);
+      }
 
-        if (studentClass) {
-          const parsed = updateStudentClassInputSchema.safeParse({ ...input, classId: studentClass.id });
+      return saveClassFormChanges({
+        classId: studentClass?.id,
+        saveClass: classDirty ? async () => {
+          if (!validDate || !validDuration || !validCharge || invalidChargeStep) {
+            throw new Error("validation");
+          }
+          if (availability.isFetching || !availability.data) throw new Error("availability");
+          if (!intervalValid) throw new Error("scheduleConflict");
+
+          if (studentClass) {
+            const parsed = updateStudentClassInputSchema.safeParse({ ...input, classId: studentClass.id });
+            if (!parsed.success) throw new Error("validation");
+            const result = await updateStudentClassAction(parsed.data);
+            if (!result.ok) throw new Error(result.error);
+            return result.data;
+          }
+
+          const parsed = createStudentClassInputSchema.safeParse(input);
           if (!parsed.success) throw new Error("validation");
-          const result = await updateStudentClassAction(parsed.data);
+          const result = await createStudentClassAction(parsed.data);
           if (!result.ok) throw new Error(result.error);
           return result.data;
-        }
-
-        const parsed = createStudentClassInputSchema.safeParse(input);
-        if (!parsed.success) throw new Error("validation");
-        const result = await createStudentClassAction(parsed.data);
-        if (!result.ok) throw new Error(result.error);
-        return result.data;
-      } : undefined,
-      saveLesson: lesson.dirty && lesson.ready && lesson.fields ? async (classId) => {
-        const result = await saveClassLessonAction({
-          studentId, classId, ...lessonFieldsSchema.parse(lesson.fields),
-        });
-        if (!result.ok) throw new Error(result.error);
-        return result.data;
-      } : undefined,
-    }),
+        } : undefined,
+        saveLesson: lessonFields ? async (classId) => {
+          const result = await saveClassLessonAction({
+            studentId, classId, ...lessonFieldsSchema.parse(lessonFields),
+          });
+          if (!result.ok) throw new Error(result.error);
+          return result.data;
+        } : undefined,
+      });
+    },
     onSuccess: async ({ classResult, lessonResult }) => {
       const savedClass = classResult?.status === "fulfilled" ? classResult.value : null;
       const lessonClassId = savedClass?.id ?? studentClass?.id;
       const savedLesson = lessonResult?.status === "fulfilled" ? lessonResult.value : null;
       const lessonPending = lesson.dirty && !savedLesson;
+      const keepEditing = classResult?.status === "rejected" || lessonPending;
       const movedDraft = savedClass && !studentClass && lessonPending
         ? lesson.moveAfterClassSave(savedClass.id)
         : false;
 
       if (classResult?.status === "rejected") {
         const reason = classResult.reason;
-        const message = reason instanceof Error ? reason.message : "";
+        const message = reason instanceof Error ? reason.message : reason;
         if (message === "scheduleConflict") void availability.refetch();
         setClientError(
           message === "validation" || message === "scheduleConflict" || message === "availability"
@@ -258,7 +268,10 @@ export function ClassForm({
       if (savedClass || savedLesson) {
         await Promise.all([
           queryClient.invalidateQueries({ queryKey: classTimelineQueryKey() }),
-          savedClass ? queryClient.invalidateQueries({ queryKey: ["class-availability"] }) : null,
+          savedClass ? queryClient.invalidateQueries({
+            queryKey: ["class-availability"],
+            refetchType: keepEditing ? "active" : "none",
+          }) : null,
         ]);
       }
 
@@ -268,11 +281,10 @@ export function ClassForm({
         else window.history.replaceState(null, "", editHref);
         return;
       }
-      if (classResult?.status === "rejected" || lessonPending) return;
+      if (keepEditing) return;
 
       setSaved(true);
       router.push(returnHref);
-      router.refresh();
     },
   });
 
@@ -286,10 +298,10 @@ export function ClassForm({
 
   useEffect(() => {
     registerCloseGuard?.(
-      save.isPending ? () => {} : dirty ? () => setDiscardOpen(true) : null,
+      save.isPending ? () => {} : dirty ? (href) => setDiscardDestination(href ?? returnHref) : null,
     );
     return () => registerCloseGuard?.(null);
-  }, [dirty, registerCloseGuard, save.isPending]);
+  }, [dirty, registerCloseGuard, returnHref, save.isPending]);
 
   return (
     <form
@@ -309,6 +321,8 @@ export function ClassForm({
       >
         <div className="absolute inset-0 flex min-h-0 flex-col gap-4">
           <ClassFormSections
+            expanded={expandedSection ?? (lesson.dirty ? "lesson" : "schedule")}
+            onExpandedChange={setExpandedSection}
             schedule={
               <>
                 <div className="grid shrink-0 grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-4 md:grid-cols-2">
@@ -403,7 +417,6 @@ export function ClassForm({
             lesson={lesson.fields ? (
               <ClassLessonFields
                 fields={lesson.fields}
-                dirty={lesson.dirty}
                 focusTitle={focusLessonTitle}
                 onChange={lesson.change}
               />
@@ -424,6 +437,7 @@ export function ClassForm({
               variant="outline"
               className="self-start"
               onClick={() => {
+                setExpandedSection("lesson");
                 setFocusLessonTitle(true);
                 lesson.change({ title: null, level: studentLevel, readiness: "draft" });
               }}
@@ -458,7 +472,7 @@ export function ClassForm({
               type="button"
               variant="outline"
               onClick={() => {
-                if (dirty) setDiscardOpen(true);
+                if (dirty) setDiscardDestination(returnHref);
                 else router.push(returnHref);
               }}
             >
@@ -468,19 +482,19 @@ export function ClassForm({
         </div>
       </fieldset>
       <DeleteConfirmation
-        open={discardOpen}
+        open={discardDestination !== undefined}
         pending={false}
         title={t("discard.title")}
         description={t("discard.description")}
         cancelLabel={t("discard.keep")}
         confirmLabel={t("discard.confirm")}
         closeLabel={t("modal.close")}
-        onOpenChange={setDiscardOpen}
+        onOpenChange={(open) => { if (!open) setDiscardDestination(undefined); }}
         onConfirm={() => {
           lesson.clear();
           setSaved(true);
-          setDiscardOpen(false);
-          router.push(returnHref);
+          setDiscardDestination(undefined);
+          router.push(discardDestination ?? returnHref);
         }}
       />
     </form>

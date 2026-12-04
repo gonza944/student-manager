@@ -56,7 +56,7 @@ export function ClassSummary({
       >
         {t(`statuses.${studentClass.status}`)}
       </Badge>
-      {!showStudentName && studentClass.lesson ? (
+      {studentClass.lesson ? (
         <span className="mt-1 block w-full min-w-0 text-xs">
           {studentClass.lesson.title ? (
             <span className="block truncate" title={studentClass.lesson.title}>

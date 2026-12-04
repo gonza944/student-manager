@@ -2,8 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 
 import { selectClassTime } from "./helpers/class-scheduler";
 
-async function createStudent(page: Page) {
+async function createStudent(page: Page, signupIp: string) {
   const name = `Lesson student ${Date.now()}`;
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": signupIp });
   await page.goto("/signup");
   await page.addStyleTag({ content: ".invisible { visibility: visible !important; }" });
   await page.getByLabel("Name", { exact: true }).fill(name);
@@ -29,12 +30,12 @@ async function openLesson(page: Page) {
   await page.getByRole("button", { name: "Add lesson", exact: true }).press("Enter");
   await expect(page.getByLabel("Lesson title (optional)")).toBeFocused();
   await expect(page.getByRole("button", { name: "Lesson level: B1", exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Lesson readiness: Draft", exact: true })).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Draft", exact: true })).toBeChecked();
 }
 
 test("loads lesson details on edit and saves lesson-only changes after refresh", async ({ page }) => {
   test.setTimeout(120_000);
-  const profile = await createStudent(page);
+  const profile = await createStudent(page, "198.51.100.44");
   let lessonReads = 0;
   const writes = { class: 0, lesson: 0 };
   page.on("request", (request) => {
@@ -62,12 +63,12 @@ test("loads lesson details on edit and saves lesson-only changes after refresh",
   await title.fill("Planning a trip");
   await page.getByRole("button", { name: "Lesson level: B1" }).click();
   await page.getByRole("menuitemradio", { name: "C2", exact: true }).click();
-  await page.getByRole("button", { name: "Lesson readiness: Draft" }).click();
-  await page.getByRole("menuitemradio", { name: "Published", exact: true }).click();
+  await page.getByRole("radio", { name: "Published", exact: true }).click();
   await page.reload();
   await expect(title).toHaveValue("Planning a trip");
   await expect(page.getByRole("button", { name: "Lesson level: C2" })).toBeVisible();
-  await expect(page.getByText("Unsaved lesson changes")).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Published", exact: true })).toBeChecked();
+  await expect(page.getByText("Unsaved lesson changes")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Save class" }).click();
   await expect(page).toHaveURL(profile);
@@ -79,11 +80,14 @@ test("loads lesson details on edit and saves lesson-only changes after refresh",
 
   await classCard.click();
   await page.getByRole("menuitem", { name: "Edit class" }).click();
+  await page.getByRole("button", { name: "Lesson", exact: true }).click();
   await expect(page.getByRole("button", { name: "Lesson level: C2" })).toBeVisible();
-  await title.press("End");
+  await expect(title).toHaveValue("Planning a trip");
+  await title.fill("Planning a trip");
   await title.pressSequentially(" abroad");
   await expect(title).toHaveValue("Planning a trip abroad");
   await title.fill("");
+  await page.getByRole("button", { name: "Schedule", exact: true }).click();
   await page.getByLabel("Charge (USD)").fill("");
   await page.getByRole("button", { name: "Save class" }).click();
   await expect(page.getByText("Lesson saved.")).toBeVisible();
@@ -99,8 +103,8 @@ test("loads lesson details on edit and saves lesson-only changes after refresh",
 
   await classCard.click();
   await page.getByRole("menuitem", { name: "Edit class" }).click();
-  await page.getByRole("button", { name: "Lesson readiness: Published" }).click();
-  await page.getByRole("menuitemradio", { name: "Draft", exact: true }).click();
+  await page.getByRole("button", { name: "Lesson", exact: true }).click();
+  await page.getByRole("radio", { name: "Draft", exact: true }).click();
   await page.getByRole("button", { name: "Save class" }).click();
   await expect(page).toHaveURL(profile);
   await expect(classCard).toContainText("Lesson: Draft");
@@ -108,6 +112,7 @@ test("loads lesson details on edit and saves lesson-only changes after refresh",
 
   await classCard.click();
   await page.getByRole("menuitem", { name: "Edit class" }).click();
+  await page.getByRole("button", { name: "Lesson", exact: true }).click();
   await title.fill("Discard this draft");
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await page.getByRole("button", { name: "Discard changes" }).click();
@@ -118,7 +123,7 @@ test("loads lesson details on edit and saves lesson-only changes after refresh",
 
 test("recovers a failed first lesson save without creating a second class", async ({ page }) => {
   test.setTimeout(120_000);
-  const profile = await createStudent(page);
+  const profile = await createStudent(page, "198.51.100.45");
   await page.getByRole("link", { name: "Schedule class" }).click();
   const add = page.getByRole("dialog", { name: "Schedule class" });
   await selectClassTime(page, add, "11:00 AM");
@@ -159,7 +164,10 @@ test("recovers a failed first lesson save without creating a second class", asyn
 for (const storageFailure of ["class key only", "all writes"] as const) {
   test(`opens the saved class after refresh with session storage rejecting ${storageFailure}`, async ({ page }) => {
     test.setTimeout(120_000);
-    const profile = await createStudent(page);
+    const profile = await createStudent(
+      page,
+      storageFailure === "class key only" ? "198.51.100.46" : "198.51.100.47",
+    );
     await page.getByRole("link", { name: "Schedule class" }).click();
     const add = page.getByRole("dialog", { name: "Schedule class" });
     await selectClassTime(page, add, "11:00 AM");
@@ -199,7 +207,7 @@ for (const storageFailure of ["class key only", "all writes"] as const) {
       await title.fill("Keep editing this draft");
     } else {
       await expect(title).toHaveValue("Keep editing this draft");
-      await expect(page.getByText("Unsaved lesson changes")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Save class" })).toBeEnabled();
     }
     await page.getByRole("button", { name: "Save class" }).click();
     await expect(page).toHaveURL(profile);
