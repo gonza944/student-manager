@@ -333,6 +333,7 @@
   },
   "Classes": {
     "lesson": {
+      "markdown": "Contenido de la lección",
       "add": "Agregar lección",
       "heading": "Lección",
       "title": "Título de la lección (opcional)",

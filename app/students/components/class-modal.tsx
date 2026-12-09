@@ -12,7 +12,7 @@ export function ClassModal({ children, mode }: { children: ReactNode; mode: "add
       title={t(`${prefix}.title`)}
       description={t(`${prefix}.description`)}
       closeLabel={t("modal.close")}
-      className="w-[min(96vw,52rem)]">
+      className="w-[min(96vw,72rem)]">
       {children}
     </RouteFormModal>
   );

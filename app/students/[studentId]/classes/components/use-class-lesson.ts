@@ -1,7 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { z } from "zod";
 
 import { lessonFieldsSchema, type LessonFields } from "@/lib/classes/lesson-contracts";
@@ -51,7 +51,8 @@ function parseDraft(stored: string | null): LessonDraft | null {
 
 function sameLesson(left: LessonFields, right: LessonFields | null | undefined) {
   return right && (left.title?.trim() || null) === right.title &&
-    left.level === right.level && left.readiness === right.readiness;
+    left.level === right.level && left.readiness === right.readiness &&
+    (left.markdown === undefined || left.markdown === right.markdown);
 }
 
 export function useClassLesson(teacherId: string, studentId: string, classId?: string) {
@@ -69,6 +70,28 @@ export function useClassLesson(teacherId: string, studentId: string, classId?: s
   const storedDraft = parseDraft(stored);
   const [edited, setEdited] = useState<{ key: string; draft: LessonDraft | null }>();
   const draft = edited?.key === key ? edited.draft : storedDraft;
+  const pendingWrite = useRef<{ timer: number; write: () => void } | null>(null);
+  const [pending, setPending] = useState(false);
+
+  useEffect(() => {
+    const flush = () => {
+      const write = pendingWrite.current;
+      if (!write) return;
+      window.clearTimeout(write.timer);
+      pendingWrite.current = null;
+      write.write();
+    };
+    const onHidden = () => {
+      if (document.visibilityState === "hidden") flush();
+    };
+    document.addEventListener("visibilitychange", onHidden);
+    window.addEventListener("pagehide", flush);
+    return () => {
+      document.removeEventListener("visibilitychange", onHidden);
+      window.removeEventListener("pagehide", flush);
+      flush();
+    };
+  }, [key]);
   const query = useQuery({
     queryKey: lessonKey(studentId, classId),
     enabled: classId !== undefined,
@@ -80,6 +103,12 @@ export function useClassLesson(teacherId: string, studentId: string, classId?: s
     ),
   });
 
+  function cancelPendingWrite() {
+    if (pendingWrite.current) window.clearTimeout(pendingWrite.current.timer);
+    pendingWrite.current = null;
+    setPending(false);
+  }
+
   function clearStoredDraft() {
     setStoredDraft(key, null);
     if (fallbackKey) setStoredDraft(fallbackKey, null);
@@ -87,19 +116,34 @@ export function useClassLesson(teacherId: string, studentId: string, classId?: s
     if (legacy && legacy.classId === classId) setStoredDraft(legacyKey, null);
   }
 
-  function change(fields: LessonFields) {
+  function change(fields: LessonFields, debounce = false) {
+    cancelPendingWrite();
     const next = { fields };
     if (sameLesson(fields, query.data)) {
       clearStoredDraft();
-    } else if (fallbackKey && getDraft(key) === null && getDraft(fallbackKey) !== null) {
-      setStoredDraft(fallbackKey, next);
     } else {
-      setStoredDraft(key, next);
+      const write = () => {
+        const target = fallbackKey && getDraft(key) === null && getDraft(fallbackKey) !== null
+          ? fallbackKey : key;
+        setStoredDraft(target, next);
+        setPending(false);
+      };
+      if (debounce) {
+        const timer = window.setTimeout(() => {
+          pendingWrite.current = null;
+          write();
+        }, 400);
+        pendingWrite.current = { timer, write };
+        setPending(true);
+      } else {
+        write();
+      }
     }
     setEdited({ key, draft: next });
   }
 
   function clear() {
+    cancelPendingWrite();
     clearStoredDraft();
     setEdited({ key, draft: null });
   }
@@ -113,6 +157,7 @@ export function useClassLesson(teacherId: string, studentId: string, classId?: s
     if (!draft) return false;
     const moved = { fields: draft.fields, saveFailed: true };
     const nextKey = keyFor(id);
+    cancelPendingWrite();
     clearStoredDraft();
     const persisted = setStoredDraft(nextKey, moved) ||
       setStoredDraft(keyFor(`${id}:new`), moved);
@@ -121,12 +166,17 @@ export function useClassLesson(teacherId: string, studentId: string, classId?: s
   }
 
   return {
-    fields: draft?.fields ?? query.data ?? null,
+    fields: draft ? {
+      ...draft.fields,
+      markdown: draft.fields.markdown === undefined ? query.data?.markdown : draft.fields.markdown,
+    } : query.data ?? null,
+    pending,
     dirty: draft !== null && !sameLesson(draft.fields, query.data),
     stored: draft !== null && storedDraft !== null &&
       draft.fields.title === storedDraft.fields.title &&
       draft.fields.level === storedDraft.fields.level &&
-      draft.fields.readiness === storedDraft.fields.readiness,
+      draft.fields.readiness === storedDraft.fields.readiness &&
+      draft.fields.markdown === storedDraft.fields.markdown,
     saveFailed: draft?.saveFailed ?? false,
     ready: classId === undefined || query.data !== undefined,
     readError: query.isError,

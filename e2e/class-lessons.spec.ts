@@ -64,12 +64,16 @@ test("loads lesson details on edit and saves lesson-only changes after refresh",
   await page.getByRole("button", { name: "Lesson level: B1" }).click();
   await page.getByRole("menuitemradio", { name: "C2", exact: true }).click();
   await page.getByRole("radio", { name: "Published", exact: true }).click();
+  const markdown = page.getByLabel("Lesson content");
+  const body = "## ¡Hola!\n\n- Travel vocabulary";
+  await markdown.fill(body);
   const availabilityLoaded = page.waitForResponse((response) =>
     new URL(response.url()).pathname === "/api/reads/class-availability" && response.ok(),
   );
   await page.reload();
   await availabilityLoaded;
   await expect(title).toHaveValue("Planning a trip");
+  await expect(markdown).toHaveValue(body);
   await expect(page.getByRole("button", { name: "Lesson level: C2" })).toBeVisible();
   await expect(page.getByRole("radio", { name: "Published", exact: true })).toBeChecked();
   await expect(page.getByText("Unsaved lesson changes")).toHaveCount(0);
@@ -89,6 +93,7 @@ test("loads lesson details on edit and saves lesson-only changes after refresh",
   await page.getByRole("button", { name: "Lesson", exact: true }).click();
   await expect(page.getByRole("button", { name: "Lesson level: C2" })).toBeVisible();
   await expect(title).toHaveValue("Planning a trip");
+  await expect(markdown).toHaveValue(body);
   await title.fill("Planning a trip");
   await title.pressSequentially(" abroad");
   await expect(title).toHaveValue("Planning a trip abroad");

@@ -112,7 +112,7 @@ export function ClassForm({
       duration !== String(studentClass?.durationMinutes ?? 60) ||
       (charge.trim() === "" || Number(charge) !== Number(initialCharge));
   const dirty = !saved && (classDirty || lesson.dirty);
-  const warnOnUnload = !saved && (classDirty || (lesson.dirty && !lesson.stored));
+  const warnOnUnload = !saved && (classDirty || (lesson.dirty && !lesson.pending && !lesson.stored));
   const durationMinutes = Number(duration);
   const validDuration =
     Number.isSafeInteger(durationMinutes) &&
@@ -449,7 +449,7 @@ export function ClassForm({
           {lessonError || lesson.saveFailed ? (
             <p role="alert" className="text-sm text-destructive">{t("lesson.saveError")}</p>
           ) : null}
-          {lesson.dirty && !lesson.stored ? (
+          {lesson.dirty && !lesson.pending && !lesson.stored ? (
             <p role="alert" className="text-sm text-destructive">{t("lesson.storageError")}</p>
           ) : null}
           {inactive ? <p role="alert">{t("errors.inactiveStudent")}</p> : null}

@@ -106,11 +106,23 @@ test("links one teacher-owned lesson and retains it when the class is deleted", 
     [null, null],
   );
 
+  sqlite.exec(`
+    INSERT INTO lesson (id, teacher_id, title, level, readiness, updated_at)
+    VALUES ('prior-lesson', 'teacher-2', 'Existing lesson', 'A1', 'published', 123);
+  `);
+  const priorLesson = sqlite.prepare("SELECT * FROM lesson WHERE id = 'prior-lesson'").all()[0];
+  sqlite.exec(migration("0011_lesson_markdown.sql"));
+  assert.deepEqual(
+    { ...sqlite.prepare("SELECT * FROM lesson WHERE id = 'prior-lesson'").all()[0] },
+    { ...priorLesson, markdown: null },
+  );
+  assert.deepEqual(sqlite.prepare(`SELECT ${existingFields} FROM student_class ORDER BY id`).all(), before);
+
   const { createDb, getTeacherClassLesson, saveTeacherClassLesson, getTeacherClassTimeline, listTeacherClassesPage } =
     await loadLessonOperations();
   const db = createDb(sqliteBinding(sqlite));
   const target = { studentId: "student-1", classId: "class-1" };
-  const draft = { title: null, level: "B1", readiness: "draft" } as const;
+  const draft = { title: null, level: "B1", readiness: "draft", markdown: "# ¡Hola!  \n\n**Objetivo**" } as const;
   assert.deepEqual(await getTeacherClassLesson(db, "teacher-1", target), { lesson: null });
   assert.equal(await getTeacherClassLesson(db, "teacher-2", target), undefined);
   assert.equal(await saveTeacherClassLesson(db, "teacher-2", target, draft), null);
@@ -122,8 +134,12 @@ test("links one teacher-owned lesson and retains it when the class is deleted", 
   assert.equal(first?.past[0]?.status, "completed");
 
   const published = { title: "Daily routine", level: "C1", readiness: "published" } as const;
-  assert.deepEqual(await saveTeacherClassLesson(db, "teacher-1", target, published), published);
-  assert.deepEqual(await getTeacherClassLesson(db, "teacher-1", target), { lesson: published });
+  const publishedWithMarkdown = { ...published, markdown: draft.markdown };
+  assert.deepEqual(await saveTeacherClassLesson(db, "teacher-1", target, published), publishedWithMarkdown);
+  assert.deepEqual(await getTeacherClassLesson(db, "teacher-1", target), { lesson: publishedWithMarkdown });
+  assert.deepEqual(await saveTeacherClassLesson(db, "teacher-1", target, { ...published, markdown: null }), {
+    ...published, markdown: null,
+  });
   const updated = await getTeacherClassTimeline(db, "teacher-1", { studentId: "student-1", limit: 20 }, now);
   assert.notEqual(updated?.revision, first?.revision);
   const page = await listTeacherClassesPage(db, "teacher-1", {
@@ -135,7 +151,7 @@ test("links one teacher-owned lesson and retains it when the class is deleted", 
 
   sqlite.exec("DELETE FROM student_class WHERE id = 'class-1'");
   assert.equal(await getTeacherClassLesson(db, "teacher-1", target), undefined);
-  assert.deepEqual(sqlite.prepare("SELECT teacher_id, title FROM lesson").all().map((row) => ({ ...row })), [
+  assert.deepEqual(sqlite.prepare("SELECT teacher_id, title FROM lesson WHERE teacher_id = 'teacher-1'").all().map((row) => ({ ...row })), [
     { teacher_id: "teacher-1", title: "Daily routine" },
   ]);
 });

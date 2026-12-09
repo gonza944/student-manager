@@ -279,10 +279,6 @@ export function ClassDayGrid({
                 className={`pointer-events-none absolute start-20 end-3 rounded-lg border-2 ${valid ? "border-primary bg-primary/10" : "border-destructive bg-destructive/10"}`}
                 style={{ top: top(start), height: top(end) - top(start) }}
               >
-                <p className="absolute -top-14 end-0 rounded-md bg-paper-strong px-2 py-1 text-end text-xs font-bold">
-                  {formatTime(start)} — {formatTime(end)} ·{" "}
-                  {t("duration", { minutes: durationMinutes })}
-                </p>
                 {(["start", "end"] as const).map((mode) => (
                   <Button
                     key={mode}
@@ -330,6 +326,11 @@ export function ClassDayGrid({
                     }}
                   >
                     {t(mode === "start" ? "grid.startLabel" : "grid.endLabel")}
+                    {mode === "start" ? (
+                      <span className="ms-2 font-bold" aria-hidden="true">
+                        {formatTime(start)} — {formatTime(end)} · {t("duration", { minutes: durationMinutes })}
+                      </span>
+                    ) : null}
                   </Button>
                 ))}
               </div>

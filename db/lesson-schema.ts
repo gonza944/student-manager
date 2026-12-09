@@ -14,6 +14,7 @@ export const lesson = sqliteTable("lesson", {
   level: text("level", { enum: studentLevels }).notNull(),
   readiness: text("readiness", { enum: lessonReadinessValues }).default("draft").notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull(),
+  markdown: text("markdown"),
 }, (table) => [
   check("lesson_level_valid", sql`${table.level} IN ('A1', 'A2', 'B1', 'B2', 'C1', 'C2')`),
   check("lesson_readiness_valid", sql`${table.readiness} IN ('draft', 'published')`),
