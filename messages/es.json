@@ -57,6 +57,7 @@
     "loginLink": "Inicia sesión"
   },
   "Dashboard": {
+    "home": "Panel",
     "navigation": "Navegación del panel",
     "viewSchedule": "Ver agenda",
     "toggleTheme": "Cambiar tema de color",
@@ -331,6 +332,23 @@
     }
   },
   "Classes": {
+    "lesson": {
+      "add": "Agregar lección",
+      "heading": "Lección",
+      "title": "Título de la lección (opcional)",
+      "level": "Nivel de la lección",
+      "status": "Estado de la lección",
+      "draft": "Borrador",
+      "published": "Publicada",
+      "loading": "Cargando lección…",
+      "readError": "No se pudo cargar la lección.",
+      "saveError": "No se pudo guardar la lección. Volvé a intentarlo.",
+      "storageError": "No se pudo guardar el borrador de la lección en esta pestaña. Guardá antes de actualizar la página o salir.",
+      "saved": "Lección guardada.",
+      "timeline": {
+        "ready": "Lección lista"
+      }
+    },
     "metaTitle": "Clases — Orbit",
     "metaDescription": "Programa y gestiona las clases de estudiantes.",
     "title": "Clases",
@@ -370,7 +388,7 @@
     },
     "delete": {
       "title": "¿Eliminar la clase?",
-      "description": "Esto elimina la clase permanentemente. Si no se realizó, cancélala para conservar su historial.",
+      "description": "Esto elimina la clase permanentemente. Si no se realizó, cancélala para conservar su historial. Las lecciones asociadas se conservan.",
       "cancel": "Conservar clase",
       "confirm": "Eliminar permanentemente",
       "close": "Cerrar confirmación para eliminar la clase"
@@ -403,7 +421,6 @@
       "startHandle": "Ajustar hora de inicio de la clase",
       "endHandle": "Ajustar hora de fin de la clase"
     },
-    "occupied": "Horarios ocupados",
     "success": {
       "created": "Clase programada.",
       "updated": "Clase actualizada.",
@@ -434,8 +451,7 @@
       "goToNow": "Ir a ahora"
     },
     "sections": {
-      "schedule": "Agenda",
-      "noOccupied": "No hay horarios ocupados en esta fecha."
+      "schedule": "Agenda"
     }
   }
 }

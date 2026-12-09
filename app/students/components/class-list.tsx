@@ -17,7 +17,7 @@ import {
   setStudentClassStatusAction,
 } from "@/app/students/classes/mutation-actions";
 import {
-  dashboardClassFormSearch,
+  getClassEditHref,
   dashboardClassTimelineId,
 } from "@/app/students/classes/navigation";
 import { classTimelineQueryKey } from "@/app/students/queries/class-timeline-query-key";
@@ -42,7 +42,6 @@ export function ClassList({
 } & ClassScheduleScope) {
   const { studentId } = scope;
   const allStudents = studentId === undefined;
-  const formSearch = allStudents ? dashboardClassFormSearch : "";
   const t = useTranslations("Classes");
   const queryClient = useQueryClient();
   const queryKey = classTimelineQueryKey(studentId);
@@ -115,7 +114,7 @@ export function ClassList({
                 id: "edit",
                 label: t("actions.edit"),
                 icon: PencilEdit01Icon,
-                href: `${studentHref}/classes/${target.classId}/edit${formSearch}`,
+                href: getClassEditHref(target.studentId, target.classId, allStudents),
               },
             ];
 

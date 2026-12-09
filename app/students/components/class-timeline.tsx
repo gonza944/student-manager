@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { CardHeader, CardTitle } from "@/components/ui/card";
 import { VirtualTimeline } from "@/components/timeline/virtual-timeline";
 import type {
-  StudentClassDto,
+  StudentClassTimelineItem,
   StudentClassTimeline,
 } from "@/lib/classes/contracts";
 import { ClassSummary } from "./class-summary";
@@ -28,7 +28,7 @@ export function ClassTimeline({
   timeZone: string;
   actions: ReactNode;
   isError: boolean;
-  renderClass: (item: StudentClassDto, summary: ReactNode) => ReactNode;
+  renderClass: (item: StudentClassTimelineItem, summary: ReactNode) => ReactNode;
 }) {
   const t = useTranslations("Classes");
   const query = useClassTimeline(studentId, initialData, version);

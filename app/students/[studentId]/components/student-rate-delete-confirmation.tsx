@@ -29,7 +29,7 @@ export function StudentRateDeleteConfirmation({
       <DialogContent closeLabel={t("close")} showCloseButton={false}>
         <DialogTitle>{t("deleteTitle")}</DialogTitle>
         <DialogDescription>{t("deleteDescription")}</DialogDescription>
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+        <div className="flex flex-wrap justify-end gap-2">
           <DialogClose asChild>
             <Button type="button" variant="outline" disabled={pending}>
               {t("cancel")}

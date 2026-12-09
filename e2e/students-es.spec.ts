@@ -94,6 +94,7 @@ test("el directorio y el formulario móvil se muestran en español", async ({
     .click();
   await page.getByRole("menuitem", { name: "Editar" }).click();
   await expect(page).toHaveURL(/\/students\/edit\/[A-Za-z0-9_-]+$/);
+  const editPath = new URL(page.url()).pathname;
 
   const editDialog = page.getByRole("dialog", { name: "Editar estudiante" });
   await expect(
@@ -178,17 +179,14 @@ test("el directorio y el formulario móvil se muestran en español", async ({
   const classDrawer = page.getByRole("dialog", { name: "Programar clase" });
   await expect(classDrawer).toBeVisible();
   const scheduleSection = classDrawer.getByRole("button", {name:"Agenda", exact:true});
-  const occupiedSection = classDrawer.getByRole("button", {name:"Horarios ocupados", exact:true});
   await expect(scheduleSection).toHaveAttribute("aria-expanded", "true");
-  await expect(occupiedSection).toHaveAttribute("aria-expanded", "false");
+  await expect(
+    classDrawer.getByRole("button", { name: "Horarios ocupados" }),
+  ).toHaveCount(0);
   await expect(classDrawer.getByText(/Arrastra o toca/)).toHaveCount(0);
   await classDrawer.getByLabel("Importe (USD)").fill("42.50");
   await scheduleSection.click();
   await expect(scheduleSection).toHaveAttribute("aria-expanded", "false");
-  await occupiedSection.click();
-  await expect(occupiedSection).toHaveAttribute("aria-expanded", "true");
-  await expect(classDrawer.getByText("No hay horarios ocupados en esta fecha.")).toBeVisible();
-  await occupiedSection.click();
   await scheduleSection.click();
   await expect(classDrawer.getByLabel("Importe (USD)")).toHaveValue("42.50");
 
@@ -227,20 +225,29 @@ test("el directorio y el formulario móvil se muestran en español", async ({
   await classDrawer.getByRole("region", { name: "Agenda del día" }).screenshot({ path: mobileScreenshot });
   await test.info().attach("Spanish mobile interval grid", { path: mobileScreenshot, contentType: "image/png" });
   await touch.detach();
+  await classDrawer.getByRole("button", { name: "Agregar lección" }).click();
+  await expect(classDrawer.getByRole("button", { name: /Nivel de la lección: [ABC][12]/ })).toBeVisible();
+  await classDrawer.getByLabel("Título de la lección (opcional)").fill("Conversación de viaje");
   await classDrawer.getByRole("button", { name: "Guardar clase" }).click();
   await expect(classDrawer).toBeHidden();
   await page.goto("/");
   await page.getByRole("link", { name: "Ver agenda" }).click();
-  await page.getByRole("button", { name: /Programada.*60 minutos.*USD/ }).click();
+  await page.getByRole("button", { name: /USD.*60 minutos.*Programada/ }).click();
   await page.getByRole("menuitem", { name: "Ver perfil del estudiante" }).click();
   await expect(page.getByRole("heading", { name: studentName, exact: true, level: 1 })).toBeVisible();
   await verifyTimelineNavigation(page, "vertical", "Cronología de clases", "Ir a ahora");
-  await page.getByRole("button", { name: /Programada.*60 minutos.*USD/ }).click();
+  await expect(page.getByRole("button", { name: /USD.*60 minutos.*Programada/ })).toContainText("Conversación de viaje");
+  await page.getByRole("button", { name: /USD.*60 minutos.*Programada/ }).click();
   await page.getByRole("menuitem", { name: "Eliminar permanentemente" }).click();
   await page.getByRole("dialog", { name: "¿Eliminar la clase?" }).getByRole("button", { name: "Eliminar permanentemente" }).click();
   await expect(page.getByText("Todavía no hay clases.", { exact: true })).toBeVisible();
 
-  await page.goto("/");
+  await page.goto(editPath);
+  const editNavigation = page.getByRole("navigation", { name: "Navegación de edición del estudiante" });
+  await expect(editNavigation.getByRole("link", { name: "Panel", exact: true })).toBeVisible();
+  await expect.poll(() => editNavigation.evaluate((nav) => nav.scrollWidth - nav.clientWidth)).toBe(0);
+  await editNavigation.getByRole("link", { name: "Panel", exact: true }).click();
+  await expect(page).toHaveURL("/");
   await page.getByRole("link", { name: "Configuración" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Configuración" }),

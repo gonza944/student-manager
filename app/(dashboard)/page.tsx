@@ -1,5 +1,6 @@
 import {
   Calendar03Icon,
+  DashboardSquare01Icon,
   Settings02Icon,
   UserMultipleIcon,
 } from "@hugeicons/core-free-icons";
@@ -47,6 +48,12 @@ export default async function DashboardPage() {
       <div className="mx-auto max-w-[90rem] space-y-6">
         <header className="space-y-6">
           <nav className="flex flex-wrap items-center gap-2 lg:justify-end" aria-label={t("navigation")}>
+            <Button asChild variant="outline" className="rounded-full">
+              <Link href="/" aria-current="page">
+                <HugeiconsIcon data-icon="inline-start" icon={DashboardSquare01Icon} aria-hidden="true" />
+                {t("home")}
+              </Link>
+            </Button>
             <Button asChild variant="outline" className="rounded-full">
               <Link href="/students">
                 <HugeiconsIcon data-icon="inline-start" icon={UserMultipleIcon} aria-hidden="true" />

@@ -3,7 +3,7 @@ import { ClassModal } from "@/app/students/components/class-modal";
 
 export default async function AddDashboardClassModalPage({
   params,
-}: PageProps<"/students/[studentId]/classes/add">) {
+}: PageProps<"/schedule/[studentId]/classes/add">) {
   const { studentId } = await params;
   return (
     <ClassModal mode="add">

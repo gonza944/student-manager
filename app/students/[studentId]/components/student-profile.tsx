@@ -145,7 +145,10 @@ export function StudentProfile({
     <main className="min-h-dvh px-4 py-5 sm:px-6 lg:px-10 lg:py-8">
       <div className="mx-auto max-w-360">
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <nav aria-label={t("profile.navigation")}>
+          <nav aria-label={t("profile.navigation")} className="flex flex-wrap gap-2">
+            <Button asChild variant="ghost" className="min-h-12 rounded-full">
+              <Link href="/">{t("backToDashboard")}</Link>
+            </Button>
             <Button asChild variant="ghost" className="min-h-12 rounded-full">
               <Link href="/students">
                 <HugeiconsIcon

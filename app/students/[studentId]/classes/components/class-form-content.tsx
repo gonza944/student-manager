@@ -9,12 +9,10 @@ import { ClassForm } from "./class-form";
 
 export async function ClassFormContent({
   studentId,
-  timelineStudentId,
   classId,
   mode,
 }: {
   studentId: string;
-  timelineStudentId?: string;
   classId?: string;
   mode: "add" | "edit";
 }) {
@@ -42,8 +40,10 @@ export async function ClassFormContent({
         <p className="mt-2 text-muted-foreground">{profile.student.name}</p>
       </div>
       <ClassForm
+        teacherId={profile.teacherId}
         studentId={studentId}
-        timelineStudentId={timelineStudentId}
+        studentLevel={profile.student.level}
+
         studentClass={studentClass}
         timeZone={profile.teacherTimeZone}
         studentSince={profile.student.studentSince}
