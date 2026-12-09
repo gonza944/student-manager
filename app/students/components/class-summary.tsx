@@ -23,9 +23,8 @@ export function ClassSummary({
   const locale = useLocale();
   const t = useTranslations("Classes");
   const lesson = studentClass.lesson;
-  const readyLessonTitle = lesson?.readiness === "published"
-    ? lesson.title?.trim() || t("lesson.timeline.ready")
-    : null;
+  const published = lesson?.readiness === "published";
+  const lessonTitle = lesson?.title?.trim() || (published ? t("lesson.timeline.ready") : null);
   const charge = new Intl.NumberFormat(locale, {
     style: "currency",
     currency: studentClass.currency,
@@ -56,10 +55,10 @@ export function ClassSummary({
         <HugeiconsIcon icon={Clock03Icon} aria-hidden="true" />
         {t("duration", { minutes: studentClass.durationMinutes })}
       </span>
-      {readyLessonTitle ? (
-        <span className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-lg bg-accent px-2.5 py-1 text-sm font-bold text-accent-foreground">
+      {lessonTitle ? (
+        <span className={`mt-2 inline-flex max-w-full items-center gap-1.5 rounded-lg px-2.5 py-1 text-sm font-bold ${published ? "bg-accent text-accent-foreground" : "text-foreground ring-1 ring-accent ring-inset"}`}>
           <HugeiconsIcon icon={BookOpen02Icon} className="size-4 shrink-0" aria-hidden="true" />
-          <span className="truncate" title={readyLessonTitle}>{readyLessonTitle}</span>
+          <span className="truncate" title={lessonTitle}>{lessonTitle}</span>
         </span>
       ) : null}
       <Badge

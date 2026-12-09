@@ -236,7 +236,7 @@ test("el directorio y el formulario móvil se muestran en español", async ({
   await page.getByRole("menuitem", { name: "Ver perfil del estudiante" }).click();
   await expect(page.getByRole("heading", { name: studentName, exact: true, level: 1 })).toBeVisible();
   await verifyTimelineNavigation(page, "vertical", "Cronología de clases", "Ir a ahora");
-  await expect(page.getByRole("button", { name: /USD.*60 minutos.*Programada/ })).not.toContainText(/Conversación de viaje|Lección lista/);
+  await expect(page.getByRole("button", { name: /USD.*60 minutos.*Programada/ })).toContainText("Conversación de viaje");
   await page.getByRole("button", { name: /USD.*60 minutos.*Programada/ }).click();
   await page.getByRole("menuitem", { name: "Eliminar permanentemente" }).click();
   await page.getByRole("dialog", { name: "¿Eliminar la clase?" }).getByRole("button", { name: "Eliminar permanentemente" }).click();

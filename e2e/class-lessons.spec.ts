@@ -114,7 +114,8 @@ test("loads lesson details on edit and saves lesson-only changes after refresh",
   await page.getByRole("radio", { name: "Draft", exact: true }).click();
   await page.getByRole("button", { name: "Save class" }).click();
   await expect(page).toHaveURL(profile);
-  await expect(classCard).not.toContainText(/Draft outline|Lesson ready/);
+  await expect(classCard).toContainText("Draft outline");
+  await expect(classCard).not.toContainText("Lesson ready");
   expect(writes).toEqual({ class: 2, lesson: 3 });
 
   await classCard.click();
@@ -246,7 +247,8 @@ for (const storageFailure of ["class key only", "all writes"] as const) {
     await expect(page).toHaveURL(profile);
     const classes = page.getByRole("list", { name: "Class timeline" }).getByRole("button");
     await expect(classes).toHaveCount(1);
-    await expect(classes.first()).not.toContainText(/Keep editing this draft|Lesson ready/);
+    await expect(classes.first()).toContainText("Keep editing this draft");
+    await expect(classes.first()).not.toContainText("Lesson ready");
     await classes.first().click();
     await page.getByRole("menuitem", { name: "Edit class" }).click();
     await page.getByRole("button", { name: "Lesson", exact: true }).click();
