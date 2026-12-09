@@ -51,7 +51,7 @@ test("loads lesson details on edit and saves lesson-only changes after refresh",
   await selectClassTime(page, add, "11:00 AM");
   await add.getByRole("button", { name: "Save class" }).click();
   await expect(page).toHaveURL(profile);
-  const classCard = page.getByRole("button", { name: /Scheduled.*60 minutes/ });
+  const classCard = page.getByRole("button", { name: /60 minutes.*Scheduled/ });
   await expect(classCard).toBeVisible();
   expect(lessonReads).toBe(0);
 
@@ -64,16 +64,22 @@ test("loads lesson details on edit and saves lesson-only changes after refresh",
   await page.getByRole("button", { name: "Lesson level: B1" }).click();
   await page.getByRole("menuitemradio", { name: "C2", exact: true }).click();
   await page.getByRole("radio", { name: "Published", exact: true }).click();
+  const availabilityLoaded = page.waitForResponse((response) =>
+    new URL(response.url()).pathname === "/api/reads/class-availability" && response.ok(),
+  );
   await page.reload();
+  await availabilityLoaded;
   await expect(title).toHaveValue("Planning a trip");
   await expect(page.getByRole("button", { name: "Lesson level: C2" })).toBeVisible();
   await expect(page.getByRole("radio", { name: "Published", exact: true })).toBeChecked();
   await expect(page.getByText("Unsaved lesson changes")).toHaveCount(0);
 
+  await page.getByRole("button", { name: "Schedule", exact: true }).click();
+  await expect(page.getByRole("slider", { name: "Adjust class start time" })).toBeInViewport();
+
   await page.getByRole("button", { name: "Save class" }).click();
   await expect(page).toHaveURL(profile);
   await expect(classCard).toContainText("Planning a trip");
-  await expect(classCard).toContainText("Lesson: Published");
   await expect(page.getByText("B1", { exact: true }).first()).toBeAttached();
   expect(writes).toEqual({ class: 1, lesson: 1 });
   expect(await page.evaluate(() => Object.keys(sessionStorage).filter((key) => key.startsWith("lesson-draft:")))).toEqual([]);
@@ -99,20 +105,22 @@ test("loads lesson details on edit and saves lesson-only changes after refresh",
   await expect(page).toHaveURL(profile);
   expect(writes).toEqual({ class: 2, lesson: 2 });
   await expect(classCard).not.toContainText("Planning a trip");
-  await expect(classCard).toContainText("Lesson: Published");
+  await expect(classCard).toContainText("Lesson ready");
 
   await classCard.click();
   await page.getByRole("menuitem", { name: "Edit class" }).click();
   await page.getByRole("button", { name: "Lesson", exact: true }).click();
+  await title.fill("Draft outline");
   await page.getByRole("radio", { name: "Draft", exact: true }).click();
   await page.getByRole("button", { name: "Save class" }).click();
   await expect(page).toHaveURL(profile);
-  await expect(classCard).toContainText("Lesson: Draft");
+  await expect(classCard).not.toContainText(/Draft outline|Lesson ready/);
   expect(writes).toEqual({ class: 2, lesson: 3 });
 
   await classCard.click();
   await page.getByRole("menuitem", { name: "Edit class" }).click();
   await page.getByRole("button", { name: "Lesson", exact: true }).click();
+  await expect(title).toHaveValue("Draft outline");
   await title.fill("Discard this draft");
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await page.getByRole("button", { name: "Discard changes" }).click();
@@ -156,8 +164,11 @@ test("recovers a failed first lesson save without creating a second class", asyn
   await expect(page).toHaveURL(profile);
   const classes = page.getByRole("list", { name: "Class timeline" }).getByRole("button");
   await expect(classes).toHaveCount(1);
-  await expect(classes.first()).toContainText("Retry lesson");
-  await expect(classes.first()).toContainText("Lesson: Draft");
+  await expect(classes.first()).not.toContainText(/Retry lesson|Lesson ready/);
+  await classes.first().click();
+  await page.getByRole("menuitem", { name: "Edit class" }).click();
+  await page.getByRole("button", { name: "Lesson", exact: true }).click();
+  await expect(page.getByLabel("Lesson title (optional)")).toHaveValue("Retry lesson");
   expect(classWrites).toBe(1);
 });
 
@@ -191,15 +202,37 @@ for (const storageFailure of ["class key only", "all writes"] as const) {
     await add.getByRole("button", { name: "Save class" }).click();
     await expect(page).toHaveURL(/\/classes\/[^/]+\/edit$/);
     await expect(title).toHaveValue("Keep editing this draft");
+    await page.unroute("**/classes/add");
     if (storageFailure === "all writes") {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await expect(page.locator('[data-slot="dialog-content"]').getByLabel("Lesson title (optional)")).toHaveValue("Keep editing this draft");
       await expect(page.getByRole("alert").filter({ hasText: "Save before refreshing or leaving." })).toBeVisible();
       expect(await page.evaluate(() => !window.dispatchEvent(
         new Event("beforeunload", { cancelable: true }),
       ))).toBe(true);
       page.once("dialog", (dialog) => void dialog.accept());
+    } else {
+      const savedEditPath = new URL(page.url()).pathname;
+      await page.goto(profile);
+      await page.getByRole("link", { name: "Schedule class" }).click();
+      await openLesson(page);
+      await title.fill("Another class draft");
+      await page.evaluate(() => {
+        const setItem = Storage.prototype.setItem;
+        Storage.prototype.setItem = function (key, value) {
+          if (key.startsWith("lesson-draft:")) throw new DOMException("Test quota", "QuotaExceededError");
+          return setItem.call(this, key, value);
+        };
+      });
+      await page.getByRole("button", { name: "Cancel", exact: true }).click();
+      await page.getByRole("button", { name: "Discard changes" }).click();
+      await expect(page).toHaveURL(profile);
+      await page.getByRole("link", { name: "Schedule class" }).click();
+      await expect(page.getByRole("button", { name: "Add lesson", exact: true })).toBeVisible();
+      await page.goto(savedEditPath);
+      await expect(title).toHaveValue("Keep editing this draft");
     }
 
-    await page.unroute("**/classes/add");
     await page.reload();
     await expect(page).toHaveURL(/\/classes\/[^/]+\/edit$/);
     if (storageFailure === "all writes") {
@@ -213,7 +246,11 @@ for (const storageFailure of ["class key only", "all writes"] as const) {
     await expect(page).toHaveURL(profile);
     const classes = page.getByRole("list", { name: "Class timeline" }).getByRole("button");
     await expect(classes).toHaveCount(1);
-    await expect(classes.first()).toContainText("Keep editing this draft");
+    await expect(classes.first()).not.toContainText(/Keep editing this draft|Lesson ready/);
+    await classes.first().click();
+    await page.getByRole("menuitem", { name: "Edit class" }).click();
+    await page.getByRole("button", { name: "Lesson", exact: true }).click();
+    await expect(title).toHaveValue("Keep editing this draft");
     expect(await page.evaluate(() => Object.keys(sessionStorage).filter((key) => key.startsWith("lesson-draft:")))).toEqual([]);
   });
 }

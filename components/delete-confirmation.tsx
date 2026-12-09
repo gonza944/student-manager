@@ -43,7 +43,7 @@ export function DeleteConfirmation({
 }) {
   const isDesktop = useIsDesktop();
   const actions = (
-    <div className="mt-2 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+    <div className="mt-2 flex flex-wrap justify-end gap-2">
       {isDesktop ? (
         <DialogClose asChild>
           <Button type="button" variant="outline" disabled={pending}>

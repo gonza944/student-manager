@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Page, type Route } from "@playwright/test";
 
 import type { StudentClassTimeline } from "../lib/classes/contracts";
 import { selectClassTime } from "./helpers/class-scheduler";
@@ -91,7 +91,7 @@ test("teachers can manage classes for different students on the dashboard", asyn
   await viewStudent.press("Enter");
   await expect(page).toHaveURL(/\/students\/[^/]+$/);
   await expect(page.getByRole("heading", { name: ana, exact: true })).toBeVisible();
-  await timeline.getByRole("button", { name: /Scheduled.*60 minutes/ }).click();
+  await timeline.getByRole("button", { name: /60 minutes.*Scheduled/ }).click();
   await expect(page.getByRole("menuitem", { name: "Edit class" })).toBeVisible();
   await expect(viewStudent).toHaveCount(0);
   await page.getByRole("menuitem", { name: "Edit class" }).click();
@@ -99,7 +99,7 @@ test("teachers can manage classes for different students on the dashboard", asyn
   await profileEdit.getByLabel("Charge (USD)").fill("54");
   await profileEdit.getByRole("button", { name: "Save class" }).click();
   await expect(profileEdit).toBeHidden();
-  await expect(timeline.getByRole("button", { name: /Scheduled.*60 minutes/ })).toContainText("USD 54.00");
+  await expect(timeline.getByRole("button", { name: /60 minutes.*Scheduled/ })).toContainText("USD 54.00");
   await page.getByRole("link", { name: "Dashboard", exact: true }).click();
   await expect(page).toHaveURL("/");
   await page.getByRole("link", { name: "View schedule" }).click();
@@ -126,13 +126,30 @@ test("teachers can manage classes for different students on the dashboard", asyn
   await expect(edit).toBeVisible();
   await expect(edit.getByLabel("Charge (USD)")).toHaveValue("55");
 
+  const saveClass = edit.getByRole("button", { name: "Save class" });
   await edit.getByLabel("Charge (USD)").fill("57");
+  await expect(saveClass).toBeEnabled();
   await edit.getByRole("button", { name: "Add lesson" }).click();
   await expect(edit.getByRole("button", { name: "Schedule", exact: true })).toHaveAttribute("aria-expanded", "false");
   const lessonTitle = edit.getByLabel("Lesson title (optional)");
   await expect(lessonTitle).toBeFocused();
   await lessonTitle.fill("Dashboard lesson");
   await edit.getByRole("radio", { name: "Published", exact: true }).click();
+
+  const failCombinedSave = (route: Route) => {
+    const request = route.request();
+    const payload = request.postData();
+    if (request.headers()["next-action"] && payload?.includes('"scheduledAt"') && payload.includes('"readiness"')) {
+      return route.fulfill({ status: 503, body: "Service unavailable" });
+    }
+    return route.fallback();
+  };
+  const actionRoutes = "**/*";
+  await page.route(actionRoutes, failCombinedSave);
+  await saveClass.click();
+  await expect(edit.getByRole("alert")).toHaveText("We couldn't complete this action. Try again.");
+  await expect(lessonTitle).toHaveValue("Dashboard lesson");
+  await page.unroute(actionRoutes, failCombinedSave);
 
   const saveRequests: (string | null)[] = [];
   page.on("request", (request) => {
@@ -143,9 +160,7 @@ test("teachers can manage classes for different students on the dashboard", asyn
   await edit.getByRole("button", { name: "Save class" }).click();
   await expect(edit).toBeHidden();
   await expect(page).toHaveURL("/#class-timeline");
-  await expect(classFor(ana)).toContainText("USD 57.00");
-  await expect(classFor(ana)).toContainText("Dashboard lesson");
-  await expect(classFor(ana)).toContainText("Lesson: Published");
+  await expect(classFor(ana)).toHaveAccessibleName(/Ana Timeline.*USD\s+57\.00.*60 minutes.*Dashboard lesson.*Scheduled/);
   expect(saveRequests).toEqual([expect.stringContaining('"scheduledAt"')]);
   expect(saveRequests[0]).toContain('"readiness"');
 

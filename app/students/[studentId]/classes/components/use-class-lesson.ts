@@ -13,7 +13,6 @@ const draftSchema = z.object({
   classId: z.string().optional(),
 });
 type LessonDraft = z.output<typeof draftSchema>;
-
 const noStoredDraft = () => null;
 const lessonKey = (studentId: string, classId?: string) => ["class-lesson", studentId, classId] as const;
 
@@ -58,12 +57,14 @@ function sameLesson(left: LessonFields, right: LessonFields | null | undefined) 
 export function useClassLesson(teacherId: string, studentId: string, classId?: string) {
   const queryClient = useQueryClient();
   const keyFor = (id?: string) => `lesson-draft:${teacherId}:${studentId}:${id ?? "new"}`;
-  const newKey = keyFor();
-  const key = keyFor(classId);
+  const legacyKey = keyFor();
+  const key = keyFor(classId ?? "unscheduled:new");
+  const fallbackKey = classId ? keyFor(`${classId}:new`) : null;
   const stored = useSyncExternalStore(subscribeToStorage, () => {
-    const newDraft = getDraft(newKey);
-    const matchingNewDraft = parseDraft(newDraft)?.classId === classId ? newDraft : null;
-    return classId ? getDraft(key) ?? matchingNewDraft : matchingNewDraft;
+    const current = getDraft(key) ?? (fallbackKey ? getDraft(fallbackKey) : null);
+    if (current !== null) return current;
+    const legacy = getDraft(legacyKey);
+    return parseDraft(legacy)?.classId === classId ? legacy : null;
   }, noStoredDraft);
   const storedDraft = parseDraft(stored);
   const [edited, setEdited] = useState<{ key: string; draft: LessonDraft | null }>();
@@ -80,18 +81,18 @@ export function useClassLesson(teacherId: string, studentId: string, classId?: s
   });
 
   function clearStoredDraft() {
-    if (classId) setStoredDraft(key, null);
-    if (parseDraft(getDraft(newKey))?.classId === classId) {
-      setStoredDraft(newKey, null);
-    }
+    setStoredDraft(key, null);
+    if (fallbackKey) setStoredDraft(fallbackKey, null);
+    const legacy = parseDraft(getDraft(legacyKey));
+    if (legacy && legacy.classId === classId) setStoredDraft(legacyKey, null);
   }
 
   function change(fields: LessonFields) {
     const next = { fields };
     if (sameLesson(fields, query.data)) {
       clearStoredDraft();
-    } else if (classId && parseDraft(getDraft(newKey))?.classId === classId) {
-      setStoredDraft(newKey, { ...next, classId });
+    } else if (fallbackKey && getDraft(key) === null && getDraft(fallbackKey) !== null) {
+      setStoredDraft(fallbackKey, next);
     } else {
       setStoredDraft(key, next);
     }
@@ -112,13 +113,9 @@ export function useClassLesson(teacherId: string, studentId: string, classId?: s
     if (!draft) return false;
     const moved = { fields: draft.fields, saveFailed: true };
     const nextKey = keyFor(id);
-    let persisted = setStoredDraft(nextKey, moved);
-    if (persisted) {
-      setStoredDraft(newKey, null);
-    } else {
-      persisted = setStoredDraft(newKey, { ...moved, classId: id });
-      if (!persisted) setStoredDraft(newKey, null);
-    }
+    clearStoredDraft();
+    const persisted = setStoredDraft(nextKey, moved) ||
+      setStoredDraft(keyFor(`${id}:new`), moved);
     setEdited({ key: nextKey, draft: moved });
     return persisted;
   }

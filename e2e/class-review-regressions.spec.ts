@@ -57,7 +57,7 @@ test("class review regressions: full-page discard, change-driven refresh and his
   await expect(page.getByRole("slider", { name: "Adjust class start time" })).toBeVisible();
   await page.getByRole("button", { name: "Save class" }).click();
   await expect(page).toHaveURL(profile);
-  const scheduled = page.getByRole("button", { name: /Scheduled.*60 minutes.*USD/ });
+  const scheduled = page.getByRole("button", { name: /USD.*60 minutes.*Scheduled/ });
   await expect(scheduled).toBeVisible();
 
   const timelineRequests: string[] = [];
@@ -81,14 +81,14 @@ test("class review regressions: full-page discard, change-driven refresh and his
 
   const other = await context.newPage();
   await other.goto(profile);
-  await other.getByRole("button", { name: /Scheduled.*60 minutes.*USD/ }).click();
+  await other.getByRole("button", { name: /USD.*60 minutes.*Scheduled/ }).click();
   await other.getByRole("menuitem", { name: "Mark completed" }).click();
-  await expect(other.getByRole("button", { name: /Completed.*60 minutes.*USD/ })).toBeVisible();
+  await expect(other.getByRole("button", { name: /USD.*60 minutes.*Completed/ })).toBeVisible();
   await page.bringToFront();
   await page.clock.runFor(60_001);
   await expect(scheduled).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("button", { name: /Completed.*60 minutes.*USD/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /USD.*60 minutes.*Completed/ })).toBeVisible();
 
   await other.goto(`/students/edit/${studentId}`);
   await other.getByLabel("Student since", { exact: true }).fill("09/02/2026");
@@ -108,9 +108,9 @@ test("class review regressions: full-page discard, change-driven refresh and his
   await page.getByLabel("Date", { exact: true }).fill("09/01/2026");
   await page.getByRole("button", { name: "Save class" }).click();
   await expect(page).toHaveURL(profile);
-  await expect(page.getByRole("button", { name: /Completed.*60 minutes.*USD 65\.00/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /USD 65\.00.*60 minutes.*Completed/ })).toBeVisible();
 
-  await page.getByRole("button", { name: /Completed.*60 minutes.*USD/ }).click();
+  await page.getByRole("button", { name: /USD.*60 minutes.*Completed/ }).click();
   await page.getByRole("menuitem", { name: "Delete permanently" }).click();
   await page.getByRole("dialog", { name: "Delete class?" }).getByRole("button", { name: "Delete permanently" }).click();
   await expect(page.getByText("No classes yet.", { exact: true })).toBeVisible();

@@ -346,8 +346,7 @@
       "storageError": "No se pudo guardar el borrador de la lección en esta pestaña. Guardá antes de actualizar la página o salir.",
       "saved": "Lección guardada.",
       "timeline": {
-        "draft": "Lección: Borrador",
-        "published": "Lección: Publicada"
+        "ready": "Lección lista"
       }
     },
     "metaTitle": "Clases — Orbit",

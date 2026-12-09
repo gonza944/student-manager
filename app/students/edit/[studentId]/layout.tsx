@@ -20,7 +20,7 @@ export default async function EditStudentLayout({
     <main className="min-h-dvh bg-background">
       <nav
         aria-label={t("edit.navigation")}
-        className="mx-auto flex w-full items-center gap-2 px-4 py-4 sm:px-6 lg:px-10">
+        className="mx-auto flex w-full flex-wrap items-center gap-2 px-4 py-4 sm:px-6 lg:px-10">
         <Button asChild variant="ghost">
           <Link href="/">{t("backToDashboard")}</Link>
         </Button>

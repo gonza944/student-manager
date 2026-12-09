@@ -94,6 +94,7 @@ test("el directorio y el formulario móvil se muestran en español", async ({
     .click();
   await page.getByRole("menuitem", { name: "Editar" }).click();
   await expect(page).toHaveURL(/\/students\/edit\/[A-Za-z0-9_-]+$/);
+  const editPath = new URL(page.url()).pathname;
 
   const editDialog = page.getByRole("dialog", { name: "Editar estudiante" });
   await expect(
@@ -231,17 +232,22 @@ test("el directorio y el formulario móvil se muestran en español", async ({
   await expect(classDrawer).toBeHidden();
   await page.goto("/");
   await page.getByRole("link", { name: "Ver agenda" }).click();
-  await page.getByRole("button", { name: /Programada.*60 minutos.*USD/ }).click();
+  await page.getByRole("button", { name: /USD.*60 minutos.*Programada/ }).click();
   await page.getByRole("menuitem", { name: "Ver perfil del estudiante" }).click();
   await expect(page.getByRole("heading", { name: studentName, exact: true, level: 1 })).toBeVisible();
   await verifyTimelineNavigation(page, "vertical", "Cronología de clases", "Ir a ahora");
-  await expect(page.getByRole("button", { name: /Programada.*60 minutos.*USD/ })).toContainText("Lección: Borrador");
-  await page.getByRole("button", { name: /Programada.*60 minutos.*USD/ }).click();
+  await expect(page.getByRole("button", { name: /USD.*60 minutos.*Programada/ })).not.toContainText(/Conversación de viaje|Lección lista/);
+  await page.getByRole("button", { name: /USD.*60 minutos.*Programada/ }).click();
   await page.getByRole("menuitem", { name: "Eliminar permanentemente" }).click();
   await page.getByRole("dialog", { name: "¿Eliminar la clase?" }).getByRole("button", { name: "Eliminar permanentemente" }).click();
   await expect(page.getByText("Todavía no hay clases.", { exact: true })).toBeVisible();
 
-  await page.goto("/");
+  await page.goto(editPath);
+  const editNavigation = page.getByRole("navigation", { name: "Navegación de edición del estudiante" });
+  await expect(editNavigation.getByRole("link", { name: "Panel", exact: true })).toBeVisible();
+  await expect.poll(() => editNavigation.evaluate((nav) => nav.scrollWidth - nav.clientWidth)).toBe(0);
+  await editNavigation.getByRole("link", { name: "Panel", exact: true }).click();
+  await expect(page).toHaveURL("/");
   await page.getByRole("link", { name: "Configuración" }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Configuración" }),

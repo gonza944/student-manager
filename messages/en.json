@@ -346,8 +346,7 @@
       "storageError": "This lesson draft could not be saved in this tab. Save before refreshing or leaving.",
       "saved": "Lesson saved.",
       "timeline": {
-        "draft": "Lesson: Draft",
-        "published": "Lesson: Published"
+        "ready": "Lesson ready"
       }
     },
     "metaTitle": "Classes — Orbit",

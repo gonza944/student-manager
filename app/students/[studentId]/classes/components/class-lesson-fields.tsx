@@ -42,7 +42,7 @@ export function ClassLessonFields({
           onChange={(event) => onChange({ ...fields, title: event.target.value })}
         />
       </div>
-      <div className="space-y-2">
+      <div className="flex min-w-0 flex-col gap-2">
         <Label htmlFor="lesson-level">{t("level")}</Label>
         <StudentDropdown
           id="lesson-level"
@@ -53,12 +53,12 @@ export function ClassLessonFields({
         />
       </div>
       <fieldset className="min-w-0">
-        <legend className="mb-2 text-sm font-medium">{t("status")}</legend>
+        <legend className="mb-2 text-sm leading-none font-medium">{t("status")}</legend>
         <ToggleGroup
           type="single"
           aria-label={t("status")}
           value={fields.readiness}
-          className="grid w-full grid-cols-2"
+          className="grid h-12 w-full grid-cols-2 items-stretch py-px"
           onValueChange={(readiness) => {
             if (readiness === "draft" || readiness === "published") {
               onChange({ ...fields, readiness });
@@ -66,7 +66,7 @@ export function ClassLessonFields({
           }}
         >
           {lessonReadinessValues.map((readiness) => (
-            <ToggleGroupItem key={readiness} value={readiness} className="min-h-11 w-full">
+            <ToggleGroupItem key={readiness} value={readiness} className="w-full">
               {t(readiness)}
             </ToggleGroupItem>
           ))}

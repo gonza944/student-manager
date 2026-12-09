@@ -231,6 +231,7 @@ export function ClassForm({
         } : undefined,
       });
     },
+    onError: () => setClientError("general"),
     onSuccess: async ({ classResult, lessonResult }) => {
       const savedClass = classResult?.status === "fulfilled" ? classResult.value : null;
       const lessonClassId = savedClass?.id ?? studentClass?.id;
@@ -289,6 +290,7 @@ export function ClassForm({
   });
 
   const error = clientError || (availability.isError ? "availability" : "");
+  const expanded = expandedSection ?? (lesson.dirty ? "lesson" : "schedule");
   useEffect(() => {
     if (!warnOnUnload) return;
     const beforeUnload = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -321,7 +323,7 @@ export function ClassForm({
       >
         <div className="absolute inset-0 flex min-h-0 flex-col gap-4">
           <ClassFormSections
-            expanded={expandedSection ?? (lesson.dirty ? "lesson" : "schedule")}
+            expanded={expanded}
             onExpandedChange={setExpandedSection}
             schedule={
               <>
@@ -390,7 +392,7 @@ export function ClassForm({
                 options.every((option) => option.disabled) ? (
                   <p className="text-sm text-muted-foreground">{t("noTimes")}</p>
                 ) : null}
-                {availability.data && validDate ? (
+                {expanded === "schedule" && availability.data && validDate ? (
                   <ClassDayGrid
                     key={date}
                     allowOverlap={studentClass?.status === "cancelled"}
@@ -434,7 +436,6 @@ export function ClassForm({
           ) : !lesson.fields ? (
             <Button
               type="button"
-              variant="outline"
               className="self-start"
               onClick={() => {
                 setExpandedSection("lesson");
@@ -461,13 +462,7 @@ export function ClassForm({
               {t(`errors.${error}`)}
             </p>
           ) : null}
-          <div className="mt-auto flex shrink-0 gap-2 pt-2">
-            <Button
-              type="submit"
-              disabled={save.isPending || (!(classDirty && canSaveClass) && !canSaveLesson)}
-            >
-              {t(save.isPending ? "actions.saving" : "actions.save")}
-            </Button>
+          <div className="mt-auto flex shrink-0 flex-wrap justify-end gap-2 pt-2">
             <Button
               type="button"
               variant="outline"
@@ -477,6 +472,12 @@ export function ClassForm({
               }}
             >
               {t("actions.discard")}
+            </Button>
+            <Button
+              type="submit"
+              disabled={save.isPending || (!(classDirty && canSaveClass) && !canSaveLesson)}
+            >
+              {t(save.isPending ? "actions.saving" : "actions.save")}
             </Button>
           </div>
         </div>

@@ -4,6 +4,10 @@ import { useSyncExternalStore } from "react";
 
 const desktopQuery = "(min-width: 768px)";
 
+export function getIsDesktop() {
+  return typeof window !== "undefined" && window.matchMedia(desktopQuery).matches;
+}
+
 export function useIsDesktop() {
   return useSyncExternalStore(
     (onChange) => {
@@ -12,7 +16,7 @@ export function useIsDesktop() {
 
       return () => mediaQuery.removeEventListener("change", onChange);
     },
-    () => window.matchMedia(desktopQuery).matches,
+    getIsDesktop,
     () => false,
   );
 }
