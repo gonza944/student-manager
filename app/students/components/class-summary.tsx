@@ -58,7 +58,7 @@ export function ClassSummary({
       {lessonTitle ? (
         <span className={`mt-2 inline-flex max-w-full items-center gap-1.5 rounded-lg px-2.5 py-1 text-sm font-bold ${published ? "bg-accent text-accent-foreground" : "text-foreground ring-1 ring-accent ring-inset"}`}>
           <HugeiconsIcon icon={BookOpen02Icon} className="size-4 shrink-0" aria-hidden="true" />
-          <span className="truncate" title={lessonTitle}>{lessonTitle}</span>
+          <span className="truncate">{lessonTitle}</span>
         </span>
       ) : null}
       <Badge

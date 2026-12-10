@@ -8,6 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 export type ClassTimelineMenuItem = {
   id: string;
@@ -21,24 +22,34 @@ export type ClassTimelineMenuItem = {
 
 export function ClassTimelineMenu({
   summary,
+  lessonTitle,
   disabled,
   items,
 }: {
   summary: ReactNode;
+  lessonTitle: string | null;
   disabled: boolean;
   items: readonly ClassTimelineMenuItem[];
 }) {
+  const trigger = (
+    <DropdownMenuTrigger
+      disabled={disabled}
+      className="group/class-entry relative flex w-full flex-col items-center rounded-xl p-3 text-center transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-secondary dark:hover:text-secondary-foreground"
+    >
+      {summary}
+    </DropdownMenuTrigger>
+  );
+
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          type="button"
-          disabled={disabled}
-          className="group/class-entry relative flex w-full flex-col items-center rounded-xl p-3 text-center transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:hover:bg-secondary dark:hover:text-secondary-foreground"
-        >
-          {summary}
-        </button>
-      </DropdownMenuTrigger>
+      {lessonTitle ? (
+        <Tooltip>
+          <TooltipTrigger asChild>{trigger}</TooltipTrigger>
+          <TooltipContent align="start" sideOffset={6} className="wrap-anywhere px-4 shadow-md ring-1 ring-current/20">
+            {lessonTitle}
+          </TooltipContent>
+        </Tooltip>
+      ) : trigger}
       <DropdownMenuContent align="start" className="w-48 p-2">
         {items.map(({ id, label, icon, variant, href, onSelect }) => {
           const content = (

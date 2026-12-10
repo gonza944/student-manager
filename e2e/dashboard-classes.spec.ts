@@ -127,13 +127,14 @@ test("teachers can manage classes for different students on the dashboard", asyn
   await expect(edit.getByLabel("Charge (USD)")).toHaveValue("55");
 
   const saveClass = edit.getByRole("button", { name: "Save class" });
+  const fullLessonTitle = "Planning a trip and giving detailed directions around an unfamiliar city";
   await edit.getByLabel("Charge (USD)").fill("57");
   await expect(saveClass).toBeEnabled();
   await edit.getByRole("button", { name: "Add lesson" }).click();
   await expect(edit.getByRole("button", { name: "Schedule", exact: true })).toHaveAttribute("aria-expanded", "false");
   const lessonTitle = edit.getByLabel("Lesson title (optional)");
   await expect(lessonTitle).toBeFocused();
-  await lessonTitle.fill("Dashboard lesson");
+  await lessonTitle.fill(fullLessonTitle);
   await edit.getByRole("radio", { name: "Published", exact: true }).click();
 
   const failCombinedSave = (route: Route) => {
@@ -148,7 +149,7 @@ test("teachers can manage classes for different students on the dashboard", asyn
   await page.route(actionRoutes, failCombinedSave);
   await saveClass.click();
   await expect(edit.getByRole("alert")).toHaveText("We couldn't complete this action. Try again.");
-  await expect(lessonTitle).toHaveValue("Dashboard lesson");
+  await expect(lessonTitle).toHaveValue(fullLessonTitle);
   await page.unroute(actionRoutes, failCombinedSave);
 
   const saveRequests: (string | null)[] = [];
@@ -160,16 +161,26 @@ test("teachers can manage classes for different students on the dashboard", asyn
   await edit.getByRole("button", { name: "Save class" }).click();
   await expect(edit).toBeHidden();
   await expect(page).toHaveURL("/#class-timeline");
-  await expect(classFor(ana)).toHaveAccessibleName(/Ana Timeline.*USD\s+57\.00.*60 minutes.*Dashboard lesson.*Scheduled/);
+  await expect(classFor(ana)).toHaveAccessibleName(new RegExp(`Ana Timeline.*USD\\s+57\\.00.*60 minutes.*${fullLessonTitle}.*Scheduled`));
   expect(saveRequests).toEqual([expect.stringContaining('"scheduledAt"')]);
   expect(saveRequests[0]).toContain('"readiness"');
 
-  await classFor(ana).click();
+  const tooltip = page.getByRole("tooltip");
+  await classFor(zoe).hover();
+  await expect(tooltip).toBeHidden();
+  await classFor(ana).hover();
+  await expect(tooltip).toHaveText(fullLessonTitle);
+  await page.keyboard.press("Escape");
+  await expect(tooltip).toBeHidden();
+
+  await classFor(ana).focus();
+  await expect(tooltip).toHaveText(fullLessonTitle);
+  await classFor(ana).press("Enter");
   await page.getByRole("menuitem", { name: "Edit class" }).click();
   await expect(edit).toBeVisible();
   await expect(edit.getByLabel("Charge (USD)")).toHaveValue("57");
   await edit.getByRole("button", { name: "Lesson", exact: true }).click();
-  await expect(lessonTitle).toHaveValue("Dashboard lesson");
+  await expect(lessonTitle).toHaveValue(fullLessonTitle);
   await expect(edit.getByRole("radio", { name: "Published", exact: true })).toBeChecked();
   await edit.getByRole("button", { name: "Schedule", exact: true }).click();
   await expect(lessonTitle).toBeHidden();
