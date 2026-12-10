@@ -6,6 +6,7 @@ import { useIsDesktop } from "@/hooks/use-is-desktop";
 import { useClassTimeline } from "@/app/students/hooks/use-class-timeline";
 import { Button } from "@/components/ui/button";
 import { CardHeader, CardTitle } from "@/components/ui/card";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { VirtualTimeline } from "@/components/timeline/virtual-timeline";
 import type {
   StudentClassTimelineItem,
@@ -37,7 +38,7 @@ export function ClassTimeline({
   const [now] = useState(() => Date.now());
   const canLoadPages = query.fetchStatus === "idle" && !query.isError;
   return (
-    <>
+    <TooltipProvider>
       <VirtualTimeline
         key={orientation}
         items={query.classes}
@@ -116,6 +117,6 @@ export function ClassTimeline({
           </Button>
         </div>
       ) : null}
-    </>
+    </TooltipProvider>
   );
 }
