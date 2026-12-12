@@ -19,6 +19,7 @@ export function StudentDropdown<Value extends string>({
   value,
   options,
   invalid = false,
+  compactOnMobile = false,
   onValueChange,
 }: {
   id: string;
@@ -26,6 +27,7 @@ export function StudentDropdown<Value extends string>({
   value: Value;
   options: ReadonlyArray<{ value: Value; label: string }>;
   invalid?: boolean;
+  compactOnMobile?: boolean;
   onValueChange: (value: Value) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -41,9 +43,9 @@ export function StudentDropdown<Value extends string>({
           aria-label={`${label}: ${selected?.label ?? value}`}
           aria-invalid={invalid}
           aria-describedby={invalid ? `${id}-error` : undefined}
-          className="group h-12 w-full justify-between rounded-xl border border-input bg-paper-strong/70 ps-4 pe-1 text-base font-semibold text-foreground shadow-none transition-[border-color,box-shadow,transform] hover:bg-paper-strong hover:text-foreground focus-visible:-translate-y-px focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30 dark:hover:bg-input/40">
+          className={`group w-full justify-between rounded-xl border border-input bg-paper-strong/70 ps-4 pe-1 text-base font-semibold text-foreground shadow-none transition-[border-color,box-shadow,transform] hover:bg-paper-strong hover:text-foreground focus-visible:-translate-y-px focus-visible:border-ring focus-visible:ring-4 focus-visible:ring-ring/50 md:text-sm dark:bg-input/30 dark:hover:bg-input/40 ${compactOnMobile ? "h-10 sm:h-12" : "h-12"}`}>
           {selected?.label ?? value}
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full border border-current bg-transparent transition-colors group-hover:bg-foreground/5">
+          <span className={`flex shrink-0 items-center justify-center rounded-full border border-current bg-transparent transition-colors group-hover:bg-foreground/5 ${compactOnMobile ? "size-7 sm:size-9" : "size-9"}`}>
             <HugeiconsIcon
               icon={ArrowDown01Icon}
               size={18}

@@ -25,8 +25,8 @@ export function ClassPage({
   }, []);
 
   return (
-    <main className="min-h-dvh bg-background px-4 py-5 sm:px-6 lg:px-10 lg:py-8">
-      <nav aria-label={t("navigation")} className="mx-auto mb-4 flex max-w-4xl flex-wrap gap-2">
+    <main className="flex h-dvh flex-col bg-background px-4 py-5 sm:px-6 lg:px-10 lg:py-8">
+      <nav aria-label={t("navigation")} className="mx-auto mb-4 flex w-full max-w-4xl shrink-0 flex-wrap gap-2">
         {[
           { href: getClassFormReturnHref(studentId, true), label: t("actions.backToDashboard") },
           ...(!fromDashboard ? [{ href: getClassFormReturnHref(studentId, false), label: t("actions.backToProfile") }] : []),
@@ -46,7 +46,7 @@ export function ClassPage({
           </Button>
         ))}
       </nav>
-      <Card className="mx-auto max-w-4xl overflow-hidden rounded-3xl bg-paper-strong p-0">
+      <Card className="mx-auto min-h-[37rem] w-full max-w-4xl flex-1 overflow-hidden rounded-3xl bg-paper-strong p-0">
         <FormCloseContext.Provider value={registerCloseGuard}>
           {children}
         </FormCloseContext.Provider>

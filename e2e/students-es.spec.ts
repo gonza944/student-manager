@@ -227,7 +227,7 @@ test("el directorio y el formulario móvil se muestran en español", async ({
   await touch.detach();
   await classDrawer.getByRole("button", { name: "Agregar lección" }).click();
   await expect(classDrawer.getByRole("button", { name: /Nivel de la lección: [ABC][12]/ })).toBeVisible();
-  await classDrawer.getByLabel("Título de la lección (opcional)").fill("Conversación de viaje");
+  await classDrawer.getByLabel("Título de la lección").fill("Conversación de viaje");
   await classDrawer.getByRole("button", { name: "Guardar clase" }).click();
   await expect(classDrawer).toBeHidden();
   await page.goto("/");

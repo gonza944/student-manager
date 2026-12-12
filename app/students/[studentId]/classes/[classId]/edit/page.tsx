@@ -5,6 +5,6 @@ export default async function EditClassPage({
 }: PageProps<"/students/[studentId]/classes/[classId]/edit">) {
   const { studentId, classId } = await params;
   return (
-    <ClassFormContent mode="edit" studentId={studentId} classId={classId} />
+    <ClassFormContent presentation="page" mode="edit" studentId={studentId} classId={classId} />
   );
 }

@@ -153,6 +153,7 @@ export function ClassList({
             return (
               <ClassTimelineMenu
                 summary={summary}
+                lessonTitle={studentClass.lesson?.title?.trim() || null}
                 disabled={mutation.isPending}
                 items={items}
               />

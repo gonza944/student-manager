@@ -334,9 +334,33 @@
   "Classes": {
     "lesson": {
       "markdown": "Lesson content",
+      "markdownView": "Markdown view",
+      "rawView": "Raw",
+      "previewView": "Preview",
+      "exampleLinkText": "Example link text",
+      "media": {
+        "audio": "Audio",
+        "video": "Video"
+      },
+      "formatting": {
+        "label": "Formatting",
+        "heading": "Heading",
+        "headingOption": "Title {level}",
+        "bold": "Bold",
+        "italic": "Italic",
+        "bulletedList": "Bulleted list",
+        "numberedList": "Numbered list",
+        "link": "Link",
+        "checklist": "Checklist",
+        "quote": "Blockquote",
+        "table": "Table",
+        "audio": "Add audio",
+        "video": "Add video",
+        "codeBlock": "Code block"
+      },
       "add": "Add lesson",
       "heading": "Lesson",
-      "title": "Lesson title (optional)",
+      "title": "Lesson title",
       "level": "Lesson level",
       "status": "Lesson readiness",
       "draft": "Draft",

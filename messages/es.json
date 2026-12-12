@@ -334,9 +334,33 @@
   "Classes": {
     "lesson": {
       "markdown": "Contenido de la lección",
+      "markdownView": "Vista de Markdown",
+      "rawView": "Código",
+      "previewView": "Vista previa",
+      "exampleLinkText": "Texto de ejemplo",
+      "media": {
+        "audio": "Audio",
+        "video": "Video"
+      },
+      "formatting": {
+        "label": "Formato",
+        "heading": "Encabezado",
+        "headingOption": "Título {level}",
+        "bold": "Negrita",
+        "italic": "Cursiva",
+        "bulletedList": "Lista con viñetas",
+        "numberedList": "Lista numerada",
+        "link": "Enlace",
+        "checklist": "Lista de tareas",
+        "quote": "Cita en bloque",
+        "table": "Tabla",
+        "audio": "Agregar audio",
+        "video": "Agregar video",
+        "codeBlock": "Bloque de código"
+      },
       "add": "Agregar lección",
       "heading": "Lección",
-      "title": "Título de la lección (opcional)",
+      "title": "Título de la lección",
       "level": "Nivel de la lección",
       "status": "Estado de la lección",
       "draft": "Borrador",

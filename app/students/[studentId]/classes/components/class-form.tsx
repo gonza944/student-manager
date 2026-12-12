@@ -420,6 +420,7 @@ export function ClassForm({
               <ClassLessonFields
                 fields={lesson.fields}
                 focusTitle={focusLessonTitle}
+                disabled={save.isPending || inactive || !lesson.ready}
                 onChange={lesson.change}
               />
             ) : null}

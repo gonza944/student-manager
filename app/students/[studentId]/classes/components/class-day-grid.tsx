@@ -280,58 +280,62 @@ export function ClassDayGrid({
                 style={{ top: top(start), height: top(end) - top(start) }}
               >
                 {(["start", "end"] as const).map((mode) => (
-                  <Button
+                  <div
                     key={mode}
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    role="slider"
-                    aria-label={t(
-                      mode === "start" ? "grid.startHandle" : "grid.endHandle",
-                    )}
-                    aria-valuemin={
-                      mode === "start" ? 0 : (start - dayStart) / 60_000 + 5
-                    }
-                    aria-valuemax={
-                      mode === "start"
-                        ? (end - dayStart) / 60_000 - 5
-                        : (dayEnd - dayStart) / 60_000
-                    }
-                    aria-valuenow={
-                      ((mode === "start" ? start : end) - dayStart) / 60_000
-                    }
-                    aria-valuetext={formatTime(mode === "start" ? start : end)}
-                    disabled={disabled}
-                    className={`pointer-events-auto absolute h-11 touch-none rounded-full bg-paper-strong text-xs ${mode === "start" ? "start-1 -top-[22px]" : "end-1 -bottom-[22px]"}`}
-                    onPointerDown={(event) => begin(event, mode)}
-                    onPointerMove={move}
-                    onPointerUp={finish}
-                    onPointerCancel={() => {
-                      gesture.current = null;
-                      setDragging(false);
-                    }}
-                    onKeyDown={(event) => {
-                      const direction =
-                        event.key === "ArrowUp" || event.key === "ArrowLeft"
-                          ? -1
-                          : event.key === "ArrowDown" ||
-                              event.key === "ArrowRight"
-                            ? 1
-                            : 0;
-                      if (!direction) return;
-                      event.preventDefault();
-                      if (mode === "start")
-                        commit(start + direction * STEP, end);
-                      else commit(start, end + direction * STEP);
-                    }}
+                    className={`absolute flex min-h-11 items-center gap-2 ${mode === "start" ? "inset-x-1 -top-[22px]" : "end-1 -bottom-[22px]"}`}
                   >
-                    {t(mode === "start" ? "grid.startLabel" : "grid.endLabel")}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      role="slider"
+                      aria-label={t(
+                        mode === "start" ? "grid.startHandle" : "grid.endHandle",
+                      )}
+                      aria-valuemin={
+                        mode === "start" ? 0 : (start - dayStart) / 60_000 + 5
+                      }
+                      aria-valuemax={
+                        mode === "start"
+                          ? (end - dayStart) / 60_000 - 5
+                          : (dayEnd - dayStart) / 60_000
+                      }
+                      aria-valuenow={
+                        ((mode === "start" ? start : end) - dayStart) / 60_000
+                      }
+                      aria-valuetext={formatTime(mode === "start" ? start : end)}
+                      disabled={disabled}
+                      className="pointer-events-auto h-11 touch-none rounded-full bg-paper-strong text-xs"
+                      onPointerDown={(event) => begin(event, mode)}
+                      onPointerMove={move}
+                      onPointerUp={finish}
+                      onPointerCancel={() => {
+                        gesture.current = null;
+                        setDragging(false);
+                      }}
+                      onKeyDown={(event) => {
+                        const direction =
+                          event.key === "ArrowUp" || event.key === "ArrowLeft"
+                            ? -1
+                            : event.key === "ArrowDown" ||
+                                event.key === "ArrowRight"
+                              ? 1
+                              : 0;
+                        if (!direction) return;
+                        event.preventDefault();
+                        if (mode === "start")
+                          commit(start + direction * STEP, end);
+                        else commit(start, end + direction * STEP);
+                      }}
+                    >
+                      {t(mode === "start" ? "grid.startLabel" : "grid.endLabel")}
+                    </Button>
                     {mode === "start" ? (
-                      <span className="ms-2 font-bold" aria-hidden="true">
+                      <p className="min-w-0 rounded-md bg-paper-strong px-1 text-xs leading-tight font-bold">
                         {formatTime(start)} — {formatTime(end)} · {t("duration", { minutes: durationMinutes })}
-                      </span>
+                      </p>
                     ) : null}
-                  </Button>
+                  </div>
                 ))}
               </div>
             ) : null}

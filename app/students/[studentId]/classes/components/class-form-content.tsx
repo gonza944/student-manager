@@ -11,10 +11,12 @@ export async function ClassFormContent({
   studentId,
   classId,
   mode,
+  presentation = "modal",
 }: {
   studentId: string;
   classId?: string;
   mode: "add" | "edit";
+  presentation?: "modal" | "page";
 }) {
   const [profile, t, result] = await Promise.all([
     loadStudentProfile(studentId),
@@ -31,13 +33,17 @@ export async function ClassFormContent({
     profile.teacherTimeZone,
     studentClass ? new Date(studentClass.scheduledAt) : new Date(),
   )!;
+  const height = presentation === "page"
+    ? "min-h-0 flex-1 [@media(max-height:36rem)]:py-4"
+    : "h-[calc(92dvh-2rem)] min-h-[26rem] sm:h-[calc(100dvh-2rem)]";
+
   return (
-    <article className="flex h-[calc(92dvh-2rem)] min-h-[26rem] flex-col p-6 sm:h-[calc(100dvh-2rem)] sm:p-8">
+    <article className={`flex flex-col p-4 sm:p-8 ${height}`}>
       <div className="shrink-0 pe-10">
         <h1 className="text-3xl font-black tracking-tight sm:text-4xl">
           {t(`${mode}.title`)}
         </h1>
-        <p className="mt-2 text-muted-foreground">{profile.student.name}</p>
+        <p className="mt-2 hidden text-muted-foreground sm:block">{profile.student.name}</p>
       </div>
       <ClassForm
         teacherId={profile.teacherId}
